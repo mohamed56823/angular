@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<title>Amaranté — In-Store Dress Collection</title>
+<title>Modern Abayati — In-Store Dress Collection</title>
 <style>
   :root{
     --ink: #1a1512;
@@ -73,25 +73,25 @@
   /* ---------- Grid ---------- */
   main#grid-view{
     flex: 1 1 auto; overflow-y: auto; padding: 1.5rem; -webkit-overflow-scrolling: touch;
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.15rem; align-content: start;
+    display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 1.15rem;
   }
-  .result-count{ grid-column: 1 / -1; color: var(--text-muted); font-size: 0.85rem; letter-spacing: 0.03em; margin-bottom: -0.4rem; }
-  .empty-state{ grid-column: 1 / -1; text-align:center; padding: 4rem 1rem; color: var(--text-muted); }
+  .result-count{ flex: 1 1 100%; color: var(--text-muted); font-size: 0.85rem; letter-spacing: 0.03em; margin-bottom: -0.4rem; }
+  .empty-state{ flex: 1 1 100%; text-align:center; padding: 4rem 1rem; color: var(--text-muted); }
   .empty-state .title{ font-family: var(--font-display); font-size: 1.4rem; color: var(--text); margin-bottom: 0.5rem; }
 
   .dress-card{
     background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
     padding: 0.9rem; display:flex; flex-direction: column; gap: 0.55rem; cursor: pointer;
-    transition: transform .12s, border-color .12s; min-height: 64px;
+    transition: transform .12s, border-color .12s; flex: 1 1 230px; max-width: 320px;
   }
   .dress-card:active{ transform: scale(0.97); border-color: var(--accent); }
-  .card-canvas-wrap{ position: relative; width:100%; padding-top: 125%; border-radius: 12px; background: var(--surface-raised); overflow:hidden; }
+  .card-canvas-wrap{ position: relative; width:100%; aspect-ratio: 4 / 5; flex-shrink: 0; border-radius: 12px; background: var(--surface-raised); overflow:hidden; }
   .card-canvas-wrap canvas{ position: absolute; inset: 0; width:100%; height:100%; display:block; }
+  .card-canvas-wrap img{ position: absolute; inset: 0; width:100%; height:100%; display:block; object-fit: cover; }
   .card-name{ font-family: var(--font-display); font-size: 1.05rem; line-height: 1.25; color: var(--text); }
-  .card-meta{ display:flex; align-items:center; justify-content: space-between; }
+  .card-meta{ display:flex; align-items:center; justify-content: space-between; gap: 0.5rem; }
   .card-price{ font-variant-numeric: tabular-nums; font-size: 0.95rem; color: var(--accent-soft); }
-  .card-dots{ display:flex; gap: 0.3rem; }
-  .card-dot{ width: 0.6rem; height: 0.6rem; border-radius:999px; border: 1px solid rgba(255,255,255,0.25); }
+  .card-color{ font-size: 0.78rem; color: var(--text-muted); text-align: right; }
   .card-stock{ font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gold); }
   .card-stock.low{ color: var(--gold); }
   .card-stock.out{ color: var(--text-muted); }
@@ -150,8 +150,13 @@
   }
   .back-btn:active{ transform: scale(0.96); }
   .detail-body{ display:flex; flex-direction: column; gap: 1.6rem; padding: 1.5rem; max-width: 720px; margin: 0 auto; }
-  .detail-canvas-wrap{ position: relative; width: 100%; padding-top: 125%; max-height: 46vh; background: var(--surface); border-radius: 22px; overflow:hidden; }
+  .detail-canvas-wrap{ position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 46vh; flex-shrink: 0; background: var(--surface); border-radius: 22px; overflow:hidden; }
   .detail-canvas-wrap canvas{ position: absolute; inset: 0; width:100%; height:100%; display:block; }
+  .detail-canvas-wrap img{ position: absolute; inset: 0; width:100%; height:100%; display:block; object-fit: cover; }
+  .detail-gallery{ display:flex; gap: 0.6rem; overflow-x: auto; padding-bottom: 0.2rem; }
+  .detail-thumb{ width: 4.4rem; height: 4.4rem; flex: 0 0 auto; border-radius: 10px; overflow: hidden; border: 2px solid transparent; cursor: pointer; background: var(--surface-raised); }
+  .detail-thumb.active{ border-color: var(--gold); }
+  .detail-thumb img{ width:100%; height:100%; object-fit: cover; display:block; }
   .detail-heading{ display:flex; flex-direction:column; gap: 0.4rem; }
   .detail-cat{ font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
   .detail-name{ font-family: var(--font-display); font-size: 1.9rem; line-height: 1.15; }
@@ -159,10 +164,12 @@
   .detail-desc{ color: var(--text-muted); line-height: 1.6; font-size: 1rem; }
   .detail-fabric{ font-size: 0.85rem; color: var(--text-muted); }
   .section-label{ font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.7rem; }
-  .color-options{ display:flex; gap: 0.7rem; flex-wrap:wrap; }
+  .color-options{ display:flex; gap: 0.9rem; flex-wrap:wrap; }
   .color-option{ display:flex; flex-direction:column; align-items:center; gap: 0.4rem; cursor:pointer; }
   .color-option .swatch{ width: 2.9rem; height: 2.9rem; }
   .color-option span{ font-size: 0.72rem; color: var(--text-muted); }
+  .colorway-option{ width: 3.6rem; height: 3.6rem; border-radius: 12px; overflow: hidden; border: 2px solid transparent; background: var(--surface-raised); }
+  .colorway-option img{ width:100%; height:100%; object-fit: cover; display:block; }
   .size-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(64px,1fr)); gap: 0.7rem; }
   .size-btn{
     padding: 0.9rem 0.5rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
@@ -205,7 +212,7 @@
 <div id="app">
   <header class="kiosk-header">
     <div class="brand">
-      <div class="wordmark">AMARANTÉ</div>
+      <div class="wordmark">MODERN ABAYATI</div>
       <div class="tagline">Dresses, curated in-store</div>
     </div>
     <div class="header-tools">
@@ -238,8 +245,8 @@
     <div class="filter-group">
       <label class="group-label">Price</label>
       <div class="price-row">
-        <div class="price-values"><span id="price-min-label">$0</span><span id="price-max-label">$260</span></div>
-        <input type="range" id="price-max" min="0" max="260" step="10" value="260" />
+        <div class="price-values"><span id="price-min-label">$0</span><span id="price-max-label">$100</span></div>
+        <input type="range" id="price-max" min="0" max="100" step="5" value="100" />
       </div>
     </div>
   </div>
@@ -258,146 +265,78 @@
 
 <div id="attract">
   <canvas id="attract-canvas" width="420" height="420"></canvas>
-  <div class="aw">AMARANTÉ</div>
+  <div class="aw">MODERN ABAYATI</div>
   <div class="at">Dresses, curated in-store</div>
   <div class="pulse">Touch to browse</div>
 </div>
 
 <div id="toast"></div>
 
+<script id="kiosk-data">
+/* KIOSK_DATA_START — regenerated by sync-shopify.js from live Shopify inventory. Do not hand-edit between these markers; run the sync script instead. */
+var CATALOG = {"products":[{"id":"9433435930837","title":"6840","price":55.0,"priceMax":null,"description":"","images":[],"categories":["Maxi","Essentials"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":null,"colorHex":"#6b5b52","fabric":null,"silhouette":"midi","pattern":"solid","siblingIds":[]},{"id":"7833306398933","title":"Amara Beauty Satin Gown - Mauve","price":34.99,"priceMax":null,"description":"The Amara Beauty Satin Gown is a cut above the rest. It features a long sleeve with a round neckline and a maxi length. This stylish dress has a straight hemline that highlights your feet and is a very complementary fit for all body shapes. Fully Lined - Not see through 100% Satin Polyester Fitted waist","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/image_b840c8c3-edb0-4a5e-a8ee-c5ca4d8e09ae.png?v=1663860941","https://cdn.shopify.com/s/files/1/0018/7301/8941/products/image_36d06f1d-4f58-4182-a097-cf7e14c3fdbc.png?v=1663860941"],"categories":["New Arrivals","Satin","Royalty","Clearance"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false}],"colorName":"Mauve","colorHex":"#9c6b7a","fabric":"Satin","silhouette":"maxi","pattern":"solid","siblingIds":[]},{"id":"8912061071573","title":"Amira Linen Maxi Dress - Ash Grey","price":69.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/4ADE2875-EF2F-41AB-B880-B2B4C23937EF.jpg?v=1741527479","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/0D8CA38B-02FC-4566-856A-5EA7318B78AA.jpg?v=1741527479","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/E1993DE9-197C-4031-90CA-8BA9B4180926.jpg?v=1741527479","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/BB5A9E9E-0055-4BE2-BA0B-E0E89402678F.jpg?v=1741527479"],"categories":["New Arrivals","Maxi"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Ash Grey","colorHex":"#9b9691","fabric":"Linen","silhouette":"maxi","pattern":"solid","siblingIds":["8912060612821","8912060907733"]},{"id":"8912060612821","title":"Amira Linen Maxi Dress - Black","price":69.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/68DFF6AA-CAC1-4932-8C32-75B8BF793A18.jpg?v=1741527671","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/7CEB7F60-18CB-4FBE-ABC8-1C5DD121BD1C.jpg?v=1741527671","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/EC497D9B-A04F-4A63-BADC-CC3CD54C7EA0.jpg?v=1741527671"],"categories":["New Arrivals","Maxi"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Black","colorHex":"#221f1d","fabric":"Linen","silhouette":"maxi","pattern":"solid","siblingIds":["8912061071573","8912060907733"]},{"id":"8912060907733","title":"Amira Linen Maxi Dress - Dark Coffee","price":69.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/807EE266-C413-4414-B810-219A97CA69FD.jpg?v=1741527172","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/5FF576BA-DF4B-424C-ABAC-FDADA29A82B5.jpg?v=1741527172"],"categories":["New Arrivals","Maxi"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Dark Coffee","colorHex":"#4a352a","fabric":"Linen","silhouette":"maxi","pattern":"solid","siblingIds":["8912061071573","8912060612821"]},{"id":"8564124582101","title":"Anisa Plain Abaya (Wide Sleeve) - Black","price":39.99,"priceMax":null,"description":"Crafted from high-quality nida fabric, the Anisa Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style. Fabric - High Quality Nida (100% polyester, light weight and soft) Wide Sleeves Pockets Belt included","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/EC0CC8FE-7CBD-40C0-B7D1-80169377BB6F.jpg?v=1717698982","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/79793571-63B2-41E7-856A-B64DA94A7D0C.jpg?v=1717698982","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/8A654283-47C8-4035-BD1D-8F50DA55CA7C.jpg?v=1717698982"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"Black","colorHex":"#221f1d","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["8564184252629","8564191822037","8564187726037","8564180320469"]},{"id":"8564184252629","title":"Anisa Plain Abaya (Wide Sleeve) - Coffee","price":39.99,"priceMax":null,"description":"Crafted from high-quality nida fabric, the Anisa Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style. Fabric - High Quality Nida (100% polyester, light weight and soft) Wide Sleeves Pockets Belt included","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/FBC31B4E-493E-42EB-A635-6E4C5183A302.jpg?v=1717984080","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/7863FFD5-742A-4925-A701-EFFA62F22E56.jpg?v=1717984080","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/54CDCAFA-5584-4768-8B5C-016EA4A1E94E.jpg?v=1717984080","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/232B7177-492E-4399-9D64-92DE2FD7815E.jpg?v=1717984081","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/541FED8E-4714-44A4-9E25-D5870261AAE0.jpg?v=1717984080"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":true},{"size":"M-54","inStock":true},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"Coffee","colorHex":"#5c4433","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["8564124582101","8564191822037","8564187726037","8564180320469"]},{"id":"8564191822037","title":"Anisa Plain Abaya (Wide Sleeve) - Dark Olive","price":39.99,"priceMax":null,"description":"Crafted from high-quality nida fabric, the Inaya Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style. Fabric - High Quality Nida (100% polyester, light weight and soft) Wide Sleeves Pockets Belt included","images":[],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":true},{"size":"M-54","inStock":true},{"size":"L-56","inStock":true},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":true}],"colorName":"Dark Olive","colorHex":"#4f5a3a","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["8564124582101","8564184252629","8564187726037","8564180320469"]},{"id":"8564187726037","title":"Anisa Plain Abaya (Wide Sleeve) - Deep Teal","price":39.99,"priceMax":null,"description":"Crafted from high-quality nida fabric, the Inaya Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style. Fabric - High Quality Nida (100% polyester, light weight and soft) Wide Sleeves Pockets Belt included","images":[],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":true},{"size":"M-54","inStock":true},{"size":"L-56","inStock":true},{"size":"XL-58","inStock":true},{"size":"XXL-60","inStock":true}],"colorName":"Deep Teal","colorHex":"#1f4f4a","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["8564124582101","8564184252629","8564191822037","8564180320469"]},{"id":"8564180320469","title":"Anisa Plain Abaya (Wide Sleeve) - Dove Grey","price":39.99,"priceMax":null,"description":"Crafted from high-quality nida fabric, the Anisa Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style. Fabric - High Quality Nida (100% polyester, light weight and soft) Wide Sleeves Pockets Belt included","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/675071C2-422E-4FCD-9301-9F40BEC9E501.jpg?v=1717984256","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/1D1AE575-94CC-4724-8082-830CA214CE29.jpg?v=1717984256","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/D6ABF62C-B0A2-49B2-B317-CA80955E3A99.jpg?v=1717984256","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/40F104C3-02FB-438D-9729-7D378E0A68E5.jpg?v=1717984257"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"Dove Grey","colorHex":"#a8a29b","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["8564124582101","8564184252629","8564191822037","8564187726037"]},{"id":"9421389988053","title":"Arya Cross Tie Floral Dress","price":67.99,"priceMax":null,"description":"","images":[],"categories":["New Arrivals"],"sizes":[{"size":"XS","inStock":true},{"size":"S","inStock":true},{"size":"M","inStock":true},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":null,"colorHex":"#6b5b52","fabric":null,"silhouette":"midi","pattern":"dot","siblingIds":[]},{"id":"6958241677463","title":"Beige Utility Maxi","price":49.99,"priceMax":null,"description":"This dress is perfect for everyday outings. Our utility maxis not only provide comfort, but also gives you the perfect put together look without the effort. A removable belt is included. Removable belt Not see through Button Down","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/JVS_4858.jpg?v=1654654918","https://cdn.shopify.com/s/files/1/0018/7301/8941/products/JVS_4861.jpg?v=1654654919"],"categories":["Plain","Essentials"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Beige","colorHex":"#d8c3a3","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":[]},{"id":"5412279615639","title":"Berry Plain Maxi Dress","price":39.49,"priceMax":null,"description":"Our Berry Plain Maxi displays grace and charm. Made from smooth and lightweight fabric, this dress flows on any figure. This dress comes with a detachable belt and comes in 12 other gorgeous colors. Button Cuff Length: 59 inches Belt Included","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/JVS_7193_2.jpg?v=1645876274","https://cdn.shopify.com/s/files/1/0018/7301/8941/products/JVS_7214_2.jpg?v=1645876275","https://cdn.shopify.com/s/files/1/0018/7301/8941/products/JVS_7207_2.jpg?v=1645876275"],"categories":["Maxi","Plain","Essentials","Clearance"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Berry","colorHex":"#7d2f4d","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":[]},{"id":"831564775485","title":"Black Bodycon","price":29.99,"priceMax":null,"description":"This bodycon is perfect to wear under any open abaya or dress. Available in Black, Grey, Cream, Taupe & White colors.","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/image_f58baba1-b008-4289-b266-8630cf4efd95.jpg?v=1654660137"],"categories":["Maxi","Bodycon","Essentials"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Black","colorHex":"#221f1d","fabric":null,"silhouette":"mini","pattern":"solid","siblingIds":[]},{"id":"6966363717783","title":"Cream Bodycon","price":29.99,"priceMax":null,"description":"This bodycon is perfect to wear under any open abaya or dress. Available in Black, Grey, Cream, Taupe & White colors.","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/JVS_4773.jpg?v=1654651521"],"categories":["Maxi","Bodycon","Essentials"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Cream","colorHex":"#e8dfc9","fabric":null,"silhouette":"mini","pattern":"solid","siblingIds":[]},{"id":"7903729483989","title":"Dark Brown Utility Maxi","price":49.99,"priceMax":null,"description":"This dress is perfect for everyday outings. Our utility maxis not only provide comfort, but also gives you the perfect put together look without the effort. A removable belt is included. Removable belt Not see through Button Down","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/image_c6470f23-0230-4a23-8584-a44dba0a8e3c.png?v=1667496461"],"categories":["Plain","Essentials"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Dark Brown","colorHex":"#4a3527","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":[]},{"id":"9421388579029","title":"Eliana Linen Maxi Dress - Coffee","price":67.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitled_2000x3000px_3_774ebd8c-392c-4c07-b783-91bddde957bc.png?v=1782748334"],"categories":["New Arrivals"],"sizes":[{"size":"S","inStock":true},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":true},{"size":"XXL","inStock":false}],"colorName":"Coffee","colorHex":"#5c4433","fabric":"Linen","silhouette":"maxi","pattern":"solid","siblingIds":["9421388316885","9421388087509","9421388775637"]},{"id":"9421388316885","title":"Eliana Linen Maxi Dress - Mint Green","price":67.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitled_2000x3000px_4.png?v=1782748157","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitled_2000x3000px_5.png?v=1782748157"],"categories":["New Arrivals"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Mint Green","colorHex":"#a8d5ba","fabric":"Linen","silhouette":"maxi","pattern":"solid","siblingIds":["9421388579029","9421388087509","9421388775637"]},{"id":"9421388087509","title":"Eliana Linen Maxi Dress - Navy","price":67.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitled_2000x3000px_6.png?v=1782748238","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitled_2000x3000px_7.png?v=1782748238"],"categories":["New Arrivals"],"sizes":[{"size":"S","inStock":true},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Navy","colorHex":"#26344c","fabric":"Linen","silhouette":"maxi","pattern":"solid","siblingIds":["9421388579029","9421388316885","9421388775637"]},{"id":"9421388775637","title":"Eliana Linen Maxi Dress - Oatt","price":67.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitled_2000x3000px_8_4c1b5593-1547-46e6-ba53-b4a70270a66e.png?v=1782748355"],"categories":["New Arrivals"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":true},{"size":"L","inStock":true},{"size":"XL","inStock":true},{"size":"XXL","inStock":false}],"colorName":"Oatt","colorHex":"#c9bda3","fabric":"Linen","silhouette":"maxi","pattern":"solid","siblingIds":["9421388579029","9421388316885","9421388087509"]},{"id":"8333979648213","title":"Eva Floral Maxi Dress - Lilac","price":79.99,"priceMax":null,"description":"Our stunning Eva Floral Maxi Dress, the perfect addition to your spring and summer wardrobe. This dress features a gorgeous white background with a delicate floral print, adding a touch of elegance to your look.","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/FE6F3120-ED97-499E-9E94-9B2A43A75234.jpg?v=1741529981","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/C9899EC3-9C92-4278-90AE-DADD01A9364A.jpg?v=1741529981","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/4F494AD3-2ADB-4F07-9726-78933CE4CABA.jpg?v=1741529981","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/54BDCED6-1EB1-4105-9820-531CEAC876C3.jpg?v=1741530171"],"categories":["Maxi","Floral"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Lilac","colorHex":"#c3aed6","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8868785324245"]},{"id":"8868785324245","title":"Eva Floral Maxi Dress - Steel Blue","price":79.99,"priceMax":null,"description":"Our stunning Eva Floral Maxi Dress, the perfect addition to your spring and summer wardrobe. This dress features a gorgeous white background with a delicate floral print, adding a touch of elegance to your look.","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/CC96E7BA-473C-4BBA-96F2-BBA0FB3C038D.jpg?v=1741529841","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/FCF67E35-8261-4C27-B3E2-762EEB2C0A64.jpg?v=1741529841","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/B113C06C-9C2C-4A64-AA66-91D1369C9C2F.jpg?v=1741529841"],"categories":["Maxi","Floral"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Steel Blue","colorHex":"#5b7c99","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8333979648213"]},{"id":"6966365028503","title":"Grey Bodycon","price":29.99,"priceMax":null,"description":"This bodycon is perfect to wear under any open abaya or dress. Available in Black, Grey, Cream, & White colors.","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/JVS_4776.jpg?v=1654650062"],"categories":["Maxi","Bodycon","Essentials"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Grey","colorHex":"#6d6a66","fabric":null,"silhouette":"mini","pattern":"solid","siblingIds":[]},{"id":"9421387006165","title":"Hanan Maxi-Dress - Black","price":67.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/6DD3CAAB-97EB-43C4-8418-728535E8F78A.png?v=1782783725"],"categories":["New Arrivals"],"sizes":[{"size":"S","inStock":true},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Black","colorHex":"#221f1d","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["9421387202773","9421387399381"]},{"id":"9421387202773","title":"Hanan Maxi-Dress - Grey","price":67.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/B3AA0AA4-63A7-4FD2-B5E0-0DA15C65C733.png?v=1782783725"],"categories":["New Arrivals"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":true},{"size":"XXL","inStock":false}],"colorName":"Grey","colorHex":"#6d6a66","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["9421387006165","9421387399381"]},{"id":"9421387399381","title":"Hanan Maxi-Dress - Navy","price":67.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/ACC5F0E4-943B-46CB-A466-0FF69F8B51B0.png?v=1782783725"],"categories":["New Arrivals"],"sizes":[{"size":"S","inStock":true},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":true},{"size":"XXL","inStock":false}],"colorName":"Navy","colorHex":"#26344c","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["9421387006165","9421387202773"]},{"id":"9421390119125","title":"Haya Drape Gown - Seafoam","price":79.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitled_2000_x_3000_px_17.png?v=1782752286"],"categories":["New Arrivals"],"sizes":[{"size":"S","inStock":true},{"size":"M","inStock":true},{"size":"L","inStock":true},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":null,"colorHex":"#6b5b52","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":[]},{"id":"8333987971285","title":"Husna Chiffon Floral Maxi Dress","price":79.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/FullSizeRender_7815e73e-74cb-40b6-a27e-3f057a40fe7c.jpg?v=1717649050","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/FullSizeRender_96988883-76c4-43f2-b729-4a8d2d292625.jpg?v=1717649051","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/FullSizeRender_aaa2fdc1-dd33-49e7-9092-a9b123a03aeb.jpg?v=1717649050"],"categories":["Maxi","Floral"],"sizes":[{"size":"XS","inStock":true},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":null,"colorHex":"#6b5b52","fabric":"Chiffon","silhouette":"maxi","pattern":"dot","siblingIds":[]},{"id":"8868785979605","title":"Husna Chiffon Floral Maxi Dress - Stone","price":69.99,"priceMax":null,"description":"This Husna Chiffon Floral Maxi Dress is perfect for any occasion. Made with delicate chiffon fabric and featuring a beautiful floral print, this dress exudes elegance and style. Its flowy silhouette and stone color make it a versatile and timeless piece for any wardrobe.","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/71913BBF-F296-427F-896C-0BE8EC37563F.jpg?v=1741529225","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/6838F18F-CE0D-44BA-802F-5F508B616B8F.jpg?v=1741529224","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/EC1BC8B3-88B9-4BBA-9A8A-BD5771B9F00D.jpg?v=1741529224"],"categories":["Maxi","Floral"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":null,"colorHex":"#6b5b52","fabric":"Chiffon","silhouette":"maxi","pattern":"dot","siblingIds":[]},{"id":"7993128190165","title":"Inaya Plain Closed Abaya - Black","price":39.99,"priceMax":null,"description":"Crafted from high-quality nida fabric, the Inaya Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style. Fabric - High Quality Nida (100% polyester, light weight and soft) Pockets Belt included","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitleddesign-2023-07-17T183322.413.png?v=1689633225","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitleddesign-2023-07-17T181336.983.png?v=1689633226","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitleddesign-2023-07-17T181251.368.png?v=1689633226"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":true},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"Black","colorHex":"#221f1d","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":[]},{"id":"8868786208981","title":"Julia Floral Maxi Dress - Azure","price":69.99,"priceMax":null,"description":"Our stunning Julia Floral Maxi Dress, the perfect addition to your spring and summer wardrobe. This dress features a gorgeous white background with a delicate floral print, adding a touch of elegance to your look. The bell sleeves create a playful and feminine silhouette, while the comfortable fabric ensures that you feel as good as you look.","images":[],"categories":["Maxi","Floral"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Azure","colorHex":"#3f7bb0","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8011426365653"]},{"id":"8011426365653","title":"Julia Floral Maxi Dress - Summer Bliss","price":79.99,"priceMax":null,"description":"Our stunning Julia Floral Maxi Dress, the perfect addition to your spring and summer wardrobe. This dress features a gorgeous white background with a delicate floral print, adding a touch of elegance to your look. The bell sleeves create a playful and feminine silhouette, while the comfortable fabric ensures that you feel as good as you look.","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitleddesign_72.png?v=1689627960","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitleddesign_74.png?v=1689627960","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitleddesign_73.png?v=1689627960","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitleddesign_75.png?v=1689627956"],"categories":["Maxi","Floral"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":null,"colorHex":"#6b5b52","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8868786208981"]},{"id":"9421383205077","title":"Layan Chiffon Maxi Dress - Blue Mist","price":94.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitled_2000x3000px_25.png?v=1782765912"],"categories":["New Arrivals"],"sizes":[{"size":"S","inStock":true},{"size":"M","inStock":false},{"size":"L","inStock":true},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Blue Mist","colorHex":"#a9c2d3","fabric":"Chiffon","silhouette":"maxi","pattern":"solid","siblingIds":["9421383041237","9421383434453"]},{"id":"9421383041237","title":"Layan Chiffon Maxi Dress - Coffee","price":95.0,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitled_2000x3000px_26_67530d88-8aa7-4b9c-af62-451ed1ab55cc.png?v=1782766139"],"categories":["New Arrivals"],"sizes":[{"size":"S","inStock":true},{"size":"M","inStock":true},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Coffee","colorHex":"#5c4433","fabric":"Chiffon","silhouette":"maxi","pattern":"solid","siblingIds":["9421383205077","9421383434453"]},{"id":"9421383434453","title":"Layan Chiffon Maxi Dress - Ivory","price":95.0,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitled_2000x3000px_23.png?v=1782765675"],"categories":["New Arrivals"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":true},{"size":"XXL","inStock":false}],"colorName":"Ivory","colorHex":"#ede6da","fabric":"Chiffon","silhouette":"maxi","pattern":"solid","siblingIds":["9421383205077","9421383041237"]},{"id":"9421388939477","title":"Lr1103 - Taro","price":67.99,"priceMax":null,"description":"","images":[],"categories":["New Arrivals"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":null,"colorHex":"#6b5b52","fabric":null,"silhouette":"midi","pattern":"solid","siblingIds":[]},{"id":"7833189417173","title":"Madina Satin Gown - Hazlewood","price":29.99,"priceMax":null,"description":"Feel and look your best in the Madina Satin Gown. The dress has a flared skirt with a maxi length cut, fits into your waist with its subtle cinched waistline, and is finished off with a round neckline and long bell sleeves. This Madina Satin Gown is the perfect dress to wear for all occasions. 100% Satin Polyester Bell sleeves Fitted waist Not see through","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/image_7c6f1ea9-b7d3-4b5e-bee4-bf929a28146a.png?v=1663856530","https://cdn.shopify.com/s/files/1/0018/7301/8941/products/image_cde2c9e5-06a7-4d10-b5c9-2efffba037c5.png?v=1663856531"],"categories":["New Arrivals","Satin","Royalty","Clearance"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Hazlewood","colorHex":"#8a7256","fabric":"Satin","silhouette":"maxi","pattern":"solid","siblingIds":["7833188008149","7833190400213"]},{"id":"7833188008149","title":"Madina Satin Gown - Lavender","price":29.99,"priceMax":null,"description":"Feel and look your best in the Madina Satin Gown. The dress has a flared skirt with a maxi length cut, fits into your waist with its subtle cinched waistline, and is finished off with a round neckline and long bell sleeves. This Madina Satin Gown is the perfect dress to wear for all occasions. 100% Satin Polyester Bell sleeves Fitted waist Not see through","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/image_c6f8a883-d4ca-4bf4-b6c8-3aa636771f22.png?v=1663856974"],"categories":["New Arrivals","Satin","Royalty","Clearance"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Lavender","colorHex":"#b9a3cf","fabric":"Satin","silhouette":"maxi","pattern":"solid","siblingIds":["7833189417173","7833190400213"]},{"id":"7833190400213","title":"Madina Satin Gown - Sapphire Grey","price":29.99,"priceMax":null,"description":"Feel and look your best in the Madina Satin Gown. The dress has a flared skirt with a maxi length cut, fits into your waist with its subtle cinched waistline, and is finished off with a round neckline and long bell sleeves. This Madina Satin Gown is the perfect dress to wear for all occasions. 100% Satin Polyester Bell sleeves Fitted waist Not see through","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/image_c8a6e47c-dfbe-4973-9db7-559c4f274de0.png?v=1663856945"],"categories":["New Arrivals","Satin","Royalty","Clearance"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Sapphire Grey","colorHex":"#5c6b7a","fabric":"Satin","silhouette":"maxi","pattern":"solid","siblingIds":["7833189417173","7833188008149"]},{"id":"8564198834389","title":"Manal Textured Abaya - Black","price":54.99,"priceMax":null,"description":"Crafted from high-quality Textured fabric, this Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style.","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/57FA733C-5144-41D3-91F5-66C88F09611C.jpg?v=1718128892","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/5CA73BA1-296E-456F-9A37-104DF726634B.jpg?v=1718128892","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/1371B593-6D9C-428C-A4AF-D3A9A133F46A.jpg?v=1718128892","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/929A83B4-FADA-442F-A37A-7C739BCCE7F5.jpg?v=1718128892"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"Black","colorHex":"#221f1d","fabric":"Textured","silhouette":"maxi","pattern":"solid","siblingIds":["8564216529109","8564219609301","8564221903061"]},{"id":"8564216529109","title":"Manal Textured Abaya - Dark Brown","price":54.99,"priceMax":null,"description":"Crafted from high-quality Textured fabric, this Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style.","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/IMG-9171.png?v=1718129337"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"Dark Brown","colorHex":"#4a3527","fabric":"Textured","silhouette":"maxi","pattern":"solid","siblingIds":["8564198834389","8564219609301","8564221903061"]},{"id":"8564219609301","title":"Manal Textured Abaya - Dark Coffee","price":54.99,"priceMax":null,"description":"Crafted from high-quality Textured fabric, this Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style.","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/1AD6AA32-0836-4B14-BC23-1C7066343E20.jpg?v=1717699277","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/8519D75F-A478-4290-8C49-C38310670539.jpg?v=1717699277","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/EA967474-3FB6-4DE3-9F5F-0653677D6B3B.jpg?v=1717699277","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/0CD52F76-B209-4D51-A049-05B7573656E4.jpg?v=1717699277"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"Dark Coffee","colorHex":"#4a352a","fabric":"Textured","silhouette":"maxi","pattern":"solid","siblingIds":["8564198834389","8564216529109","8564221903061"]},{"id":"8564221903061","title":"Manal Textured Abaya - White","price":54.99,"priceMax":null,"description":"Crafted from high-quality Textured fabric, this Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style.","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/IMG-9172.png?v=1718129373"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"White","colorHex":"#e9e4dc","fabric":"Textured","silhouette":"maxi","pattern":"solid","siblingIds":["8564198834389","8564216529109","8564219609301"]},{"id":"6959065235607","title":"Maroon Utility Maxi","price":49.99,"priceMax":null,"description":"This is perfect for everyday outings. Our utility maxis not only provide comfort, but also gives you the perfect put together look without the effort. A removable belt is included. Removable belt Not see through Button Down","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/JVS_4836.jpg?v=1654654713","https://cdn.shopify.com/s/files/1/0018/7301/8941/products/JVS_4842.jpg?v=1654654714"],"categories":["Plain","Essentials"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Maroon","colorHex":"#5c1f2c","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":[]},{"id":"6958232764567","title":"Midnight Utility Maxi","price":49.99,"priceMax":null,"description":"This is perfect for everyday outings. Our utility maxis not only provide comfort, but also gives you the perfect put together look without the effort. A removable belt is included. Removable belt Not see through Button Down","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/JVS_4843.jpg?v=1654654344","https://cdn.shopify.com/s/files/1/0018/7301/8941/products/JVS_4848.jpg?v=1654654344"],"categories":["Plain","Essentials"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":null,"colorHex":"#6b5b52","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":[]},{"id":"9421382844629","title":"Nadia Linen Maxi Dress - Black","price":67.99,"priceMax":null,"description":"","images":[],"categories":["New Arrivals"],"sizes":[{"size":"S","inStock":true},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":true},{"size":"XXL","inStock":false}],"colorName":"Black","colorHex":"#221f1d","fabric":"Linen","silhouette":"maxi","pattern":"solid","siblingIds":[]},{"id":"8564114489557","title":"Najma Plain Abaya (Elastic Cuffs) - Black","price":44.99,"priceMax":null,"description":"Crafted from high-quality nida fabric, the Inaya Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style. Fabric - High Quality Nida (100% polyester, light weight and soft) Elastic Cuffed Sleeves Pockets Belt included","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/IMG-6846.png?v=1738441268"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"Black","colorHex":"#221f1d","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["8564163903701","8564160757973","8564151943381","8564169736405","8564141686997","8564144767189","8564156399829","8564174520533"]},{"id":"8564163903701","title":"Najma Plain Abaya (Elastic Cuffs) - Carbon Grey","price":44.99,"priceMax":null,"description":"Crafted from high-quality nida fabric, the Najma Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style. Fabric - High Quality Nida (100% polyester, light weight and soft) Elastic Cuffed Sleeves Pockets Belt included","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/C638330B-B502-4356-A1D7-2B2AE5DD18DE.jpg?v=1717985859","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/EED22170-061B-4A28-B590-558834C2EF31.jpg?v=1717985859","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/B1ED24AA-130E-4C20-9C4A-CBAC6CA22BC4.jpg?v=1717985859","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/CFF76ADC-AF48-448D-AF55-F5FB6F1B0020.jpg?v=1717985859"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"Carbon Grey","colorHex":"#4a4a4a","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["8564114489557","8564160757973","8564151943381","8564169736405","8564141686997","8564144767189","8564156399829","8564174520533"]},{"id":"8564160757973","title":"Najma Plain Abaya (Elastic Cuffs) - Coffee","price":44.99,"priceMax":null,"description":"Crafted from high-quality nida fabric, the Inaya Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style. Fabric - High Quality Nida (100% polyester, light weight and soft) Elastic Cuffed Sleeves Pockets Belt included","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/IMG-6848.png?v=1738441509"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"Coffee","colorHex":"#5c4433","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["8564114489557","8564163903701","8564151943381","8564169736405","8564141686997","8564144767189","8564156399829","8564174520533"]},{"id":"8564151943381","title":"Najma Plain Abaya (Elastic Cuffs) - Dark Olive","price":44.99,"priceMax":null,"description":"Crafted from high-quality nida fabric, the Inaya Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style. Fabric - High Quality Nida (100% polyester, light weight and soft) Elastic Cuffed Sleeves Pockets Belt included","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/2A77FCE5-517E-4A4D-B993-E8B33477D934.png?v=1738482457"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"Dark Olive","colorHex":"#4f5a3a","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["8564114489557","8564163903701","8564160757973","8564169736405","8564141686997","8564144767189","8564156399829","8564174520533"]},{"id":"8564169736405","title":"Najma Plain Abaya (Elastic Cuffs) - Deep Teal","price":44.99,"priceMax":null,"description":"Crafted from high-quality nida fabric, the Inaya Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style. Fabric - High Quality Nida (100% polyester, light weight and soft) Elastic Cuffed Sleeves Pockets Belt included","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/007A5724-2E4F-48E8-BC18-52094F494C4A.jpg?v=1738481660"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"Deep Teal","colorHex":"#1f4f4a","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["8564114489557","8564163903701","8564160757973","8564151943381","8564141686997","8564144767189","8564156399829","8564174520533"]},{"id":"8564141686997","title":"Najma Plain Abaya (Elastic Cuffs) - Navy","price":44.99,"priceMax":null,"description":"Crafted from high-quality nida fabric, the Inaya Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style. Fabric - High Quality Nida (100% polyester, light weight and soft) Elastic Cuffed Sleeves Pockets Belt included","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/4848360E-C89D-45C4-9BFF-45DB4903EF48.jpg?v=1738481673"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"Navy","colorHex":"#26344c","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["8564114489557","8564163903701","8564160757973","8564151943381","8564169736405","8564144767189","8564156399829","8564174520533"]},{"id":"8564144767189","title":"Najma Plain Abaya (Elastic Cuffs) - Rosewood","price":44.99,"priceMax":null,"description":"Crafted from high-quality nida fabric, the Najma Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style. Fabric - High Quality Nida (100% polyester, light weight and soft) Elastic Cuffed Sleeves Pockets Belt included","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/6D2685D0-9B91-4A74-8189-520A10F37E01.jpg?v=1717984881","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/26EAD42C-024D-49AF-A3B0-9AB212482D2A.jpg?v=1717984880","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/ECD9B06F-0A5D-49E4-910F-E13F0D0285A2.jpg?v=1717984880","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/8071C207-DD46-4074-A77C-CDABC98FF1B4.jpg?v=1717984881","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/1ADCE745-4F6A-40CD-B952-DF8A5B523D60.jpg?v=1717984880","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/4F9CEF04-F560-4038-A5B1-9C162A0D23FD.jpg?v=1717984880"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"Rosewood","colorHex":"#7a3b42","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["8564114489557","8564163903701","8564160757973","8564151943381","8564169736405","8564141686997","8564156399829","8564174520533"]},{"id":"8564156399829","title":"Najma Plain Abaya (Elastic Cuffs) - Sand","price":44.99,"priceMax":null,"description":"Crafted from high-quality nida fabric, the Najma Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style. Fabric - High Quality Nida (100% polyester, light weight and soft) Elastic Cuffed Sleeves Pockets Belt included","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/5626878A-3F1D-4721-A23F-DEA9A5AD526A.jpg?v=1717986695","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/3180AFDA-A559-49C0-BE0A-0F81C84516BC.jpg?v=1717986695","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/F389858B-CC8C-4AA2-948A-B914A5029DB5.jpg?v=1717986695","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/F3E1AA9B-4025-4D5E-97C1-37A825364754.jpg?v=1717986696"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"Sand","colorHex":"#c9b28a","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["8564114489557","8564163903701","8564160757973","8564151943381","8564169736405","8564141686997","8564144767189","8564174520533"]},{"id":"8564174520533","title":"Najma Plain Abaya (Elastic Cuffs) - White","price":44.99,"priceMax":null,"description":"Crafted from high-quality nida fabric, the Najma Abaya is a stunning piece that combines elegance and simplicity. This abaya is designed for the modern woman who wants to dress modestly without compromising on style. Fabric - High Quality Nida (100% polyester, light weight and soft) Fully Lined Elastic Cuffed Sleeves Pockets Belt included","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/DC26A580-B4A5-4595-B68A-DB41961448D4.jpg?v=1717986788","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/E6EA46BA-B387-4E9F-AA02-0429DE826701.jpg?v=1717986788","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/1FB72C68-FA62-4988-9C41-702A0884A057.jpg?v=1717986788","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/13B81B12-41CE-4E17-9A27-EC7C659D29EB.jpg?v=1717986788","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/886375DD-D669-4A86-AC4D-EC880DC30F32.jpg?v=1717986788","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/0A59635B-BBCC-4129-836D-414396C5332F.jpg?v=1717986788"],"categories":["Maxi","Plain","Essentials"],"sizes":[{"size":"S-52","inStock":false},{"size":"M-54","inStock":false},{"size":"L-56","inStock":false},{"size":"XL-58","inStock":false},{"size":"XXL-60","inStock":false}],"colorName":"White","colorHex":"#e9e4dc","fabric":null,"silhouette":"maxi","pattern":"solid","siblingIds":["8564114489557","8564163903701","8564160757973","8564151943381","8564169736405","8564141686997","8564144767189","8564156399829"]},{"id":"8022521250005","title":"Navy Bodycon","price":29.99,"priceMax":null,"description":"This bodycon is perfect to wear under any open abaya or dress. Available in Black, Grey, Cream, Taupe & White colors.","images":[],"categories":["Maxi","Bodycon","Essentials"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Navy","colorHex":"#26344c","fabric":null,"silhouette":"mini","pattern":"solid","siblingIds":[]},{"id":"7729693655253","title":"Peach Bodycon","price":29.99,"priceMax":null,"description":"This bodycon is perfect to wear under any open abaya or dress. Available in Black, Grey, Cream, Taupe & White colors.","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/image_6483441.jpg?v=1654651584"],"categories":["Maxi","Bodycon","Essentials"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Peach","colorHex":"#e6b199","fabric":null,"silhouette":"mini","pattern":"solid","siblingIds":[]},{"id":"8908041388245","title":"Rania Back Lace Maxi Dress - Black","price":64.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/D6D59B88-1793-4AB0-8EFD-4052DCF5C61A.jpg?v=1741538089","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/IMG-7628.jpg?v=1741538089","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/IMG-7629.jpg?v=1741538089"],"categories":["New Arrivals","Maxi","Printed"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Black","colorHex":"#221f1d","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8908041650389","8908041584853"]},{"id":"8908041650389","title":"Rania Back Lace Maxi Dress - Coffee","price":64.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/D49CA34A-5DA5-4C30-9B31-D229F9199C29.jpg?v=1741424687","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/9D5466AC-2285-4268-822A-4D4701BDE53B.jpg?v=1741424687","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/77E08D36-2D7E-469B-888E-5E111A392488.jpg?v=1741424687"],"categories":["New Arrivals","Maxi","Printed"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Coffee","colorHex":"#5c4433","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8908041388245","8908041584853"]},{"id":"8908041584853","title":"Rania Back Lace Maxi Dress - Navy","price":64.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/C15FDDE5-6F7D-4D46-817E-2788A55B1608.jpg?v=1741538269","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/16A8D734-5B09-404C-9947-064BBC2EA99A.jpg?v=1741538269","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/0DE11BB4-76DE-4F20-8C1E-647B00625CD7.jpg?v=1741538269","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/52ED945F-383B-4540-B0B7-FAEF60028B6C.jpg?v=1741538269"],"categories":["New Arrivals","Maxi","Printed"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Navy","colorHex":"#26344c","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8908041388245","8908041650389"]},{"id":"8285886120149","title":"Safa Textured Maxi Dress - Desert Sand","price":49.99,"priceMax":null,"description":"Our stunning Safa Textured Maxi Dress is the perfect addition to any wardrobe! This dress is crafted from high-quality, lightweight fabric that has been specially treated to create a unique lace texture, giving it a subtle yet eye-catching look. The dress features a pleated design that cascades gracefully from the neck down to the hemline, creating a flowing and elegant silhouette. Not see through","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/8880B730-12CA-427E-978F-4BD610FAC9C3.jpg?v=1710706605","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/ED0C61E5-D599-4EB0-939F-4D3088C3E05C.jpg?v=1710706606","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/305383B6-84C2-4722-9C4E-1DF880E7FA4F.jpg?v=1710706607"],"categories":["New Arrivals","Essentials"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Sand","colorHex":"#c9b28a","fabric":"Textured","silhouette":"maxi","pattern":"solid","siblingIds":[]},{"id":"8333991837909","title":"Sahar Floral Maxi Dress","price":54.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/E6F07847-E41A-4516-935E-593CC0F675D5.jpg?v=1717648693","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/7BC9B2DD-0229-4C2B-B9AC-B8DC6BEF6AF4.jpg?v=1717648693","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/D88E6FA7-FE94-4AE8-9F84-8309C8A16DF6.jpg?v=1717648693","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/EF7E138A-57AC-4A27-86FB-1C0CCAAF2BA7.jpg?v=1717648693"],"categories":["Maxi","Floral"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":null,"colorHex":"#6b5b52","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":[]},{"id":"8334003306709","title":"Sahar Textured Maxi Dress -  Warm Taupe","price":54.99,"priceMax":null,"description":"Our Sahar Textured Maxi Dress, designed to make you feel effortlessly chic. This dress features a unique textured fabric that adds depth and dimension. Fully Lined - Not see through Modest Fit Belt Included","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/FullSizeRender_e81bd60b-bf5f-44cb-9c0c-11276e63f9bf.jpg?v=1717647969","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/FullSizeRender_d5e3c234-60d8-4b72-be9f-8e21aae16392.jpg?v=1717647969","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/FullSizeRender_f3397faa-aa54-47f6-a831-513aa95cede7.jpg?v=1717647969"],"categories":["New Arrivals","Maxi","Floral"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Taupe","colorHex":"#a68f7c","fabric":"Textured","silhouette":"maxi","pattern":"dot","siblingIds":[]},{"id":"8320401604821","title":"Sina Lace Up Maxi Dress - Beige","price":64.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/FullSizeRender_ad64b9ed-e1e0-436c-898a-7a8524f4f182.jpg?v=1711404082","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/FullSizeRender_c2ac8fb9-c707-480d-a578-0455aaf0b589.jpg?v=1711404084","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/IMG-6746.png?v=1711404083"],"categories":["New Arrivals","Maxi","Printed"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Beige","colorHex":"#d8c3a3","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8723113574613","8541561356501","8320397803733"]},{"id":"8723113574613","title":"Sina Lace Up Maxi Dress - Black","price":64.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitleddesign_8.png?v=1732514365"],"categories":["New Arrivals","Maxi","Printed"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Black","colorHex":"#221f1d","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8320401604821","8541561356501","8320397803733"]},{"id":"8541561356501","title":"Sina Lace Up Maxi Dress - Emerald","price":64.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitleddesign_9.png?v=1732514397"],"categories":["New Arrivals","Maxi","Printed"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":null,"colorHex":"#6b5b52","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8320401604821","8723113574613","8320397803733"]},{"id":"8320397803733","title":"Sina Lace Up Maxi Dress - Tropical Blue","price":64.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/IMG-6738.png?v=1711402883","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/IMG-6739.png?v=1711402884"],"categories":["New Arrivals","Maxi","Printed"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":null,"colorHex":"#6b5b52","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8320401604821","8723113574613","8541561356501"]},{"id":"7833305546965","title":"Siyana Textured Dress - Black","price":44.99,"priceMax":null,"description":"Detailed with a crinkle finish, the Siyana Textured Dress has a soft and light crinkle texture. This dress not only provides comfort, but also gives you the perfect put together look without the effort. Cuffed sleeves Not see through Fitted waist","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/image_92699085-4b49-488a-bef3-fe1869c25967.png?v=1663855998","https://cdn.shopify.com/s/files/1/0018/7301/8941/products/image_495db0c8-c0dd-4415-89f3-df13360f883a.png?v=1663856000"],"categories":["New Arrivals","Essentials"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Black","colorHex":"#221f1d","fabric":"Textured","silhouette":"midi","pattern":"solid","siblingIds":["7833305153749","7833305743573"]},{"id":"7833305153749","title":"Siyana Textured Dress - Dark Brown","price":44.99,"priceMax":null,"description":"Detailed with a crinkle finish, the Siyana Textured Dress has a soft and light crinkle texture. This dress not only provides comfort, but also gives you the perfect put together look without the effort. Cuffed sleeves Not see through Fitted waist","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/image_a36b4577-482e-463f-a12d-942dcffc34ba.png?v=1663861092","https://cdn.shopify.com/s/files/1/0018/7301/8941/products/image_72740a36-e737-4cc1-a747-63f3c6428477.png?v=1663861092"],"categories":["New Arrivals","Essentials"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Dark Brown","colorHex":"#4a3527","fabric":"Textured","silhouette":"midi","pattern":"solid","siblingIds":["7833305546965","7833305743573"]},{"id":"7833305743573","title":"Siyana Textured Dress - Dark Grey","price":44.99,"priceMax":null,"description":"Detailed with a crinkle finish, the Siyana Textured Dress has a soft and light crinkle texture. This dress not only provides comfort, but also gives you the perfect put together look without the effort. Cuffed sleeves Not see through Fitted waist","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/image_24b03cdb-6db5-4e24-a81e-721e96f762b9.png?v=1663861104","https://cdn.shopify.com/s/files/1/0018/7301/8941/products/image_3fe0778d-50d5-4aff-b74b-b65375e9b8d6.png?v=1663861104"],"categories":["New Arrivals","Essentials"],"sizes":[{"size":"XS","inStock":false},{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Grey","colorHex":"#6d6a66","fabric":"Textured","silhouette":"midi","pattern":"solid","siblingIds":["7833305546965","7833305153749"]},{"id":"9423341125845","title":"Sofia Tie Back Dress - Ash Grey","price":64.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitled_2000x3000px_37.png?v=1782772149"],"categories":["New Arrivals","Printed"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Ash Grey","colorHex":"#9b9691","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["9423315140821"]},{"id":"9423315140821","title":"Sofia Tie Back Dress - Black","price":64.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/Untitled_2000x3000px_38.png?v=1782772105"],"categories":["New Arrivals","Printed"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Black","colorHex":"#221f1d","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["9423341125845"]},{"id":"9421390872789","title":"Soraya Closed Abaya - Black","price":64.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/52939A46-8CF8-4DC9-841D-3F04836A412F.jpg?v=1741527942","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/156538D4-F65C-4D15-BE2D-A6D96A7F5554.jpg?v=1741527942","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/B237C226-0523-41AD-AE42-C3FD1A59BA15.jpg?v=1741527942"],"categories":["New Arrivals","Printed"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Black","colorHex":"#221f1d","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":[]},{"id":"7655429374165","title":"Taupe Bodycon","price":29.99,"priceMax":null,"description":"This bodycon is perfect to wear under any open abaya or dress. Available in Black, Grey, Cream, & White colors.","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/JVS_4764.jpg?v=1654649781"],"categories":["Maxi","Bodycon","Essentials"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Taupe","colorHex":"#a68f7c","fabric":null,"silhouette":"mini","pattern":"solid","siblingIds":[]},{"id":"6966362079383","title":"White Bodycon","price":29.99,"priceMax":null,"description":"This bodycon is perfect to wear under any open abaya or dress. Available in Black, Grey, Cream, & White colors.","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/products/JVS_4669.jpg?v=1654649549"],"categories":["Maxi","Bodycon","Essentials"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"White","colorHex":"#e9e4dc","fabric":null,"silhouette":"mini","pattern":"solid","siblingIds":[]},{"id":"8908041846997","title":"Yasmin Closed Abaya - Black","price":64.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/52939A46-8CF8-4DC9-841D-3F04836A412F.jpg?v=1741527942","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/156538D4-F65C-4D15-BE2D-A6D96A7F5554.jpg?v=1741527942","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/B237C226-0523-41AD-AE42-C3FD1A59BA15.jpg?v=1741527942"],"categories":["New Arrivals","Maxi","Printed"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Black","colorHex":"#221f1d","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8908042240213","8908042141909","8913108304085","8908042043605"]},{"id":"8908042240213","title":"Yasmin Closed Abaya - Coffee","price":64.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/623DAD6D-4500-4DD7-B8A5-5D933C3BFB95.jpg?v=1741528990"],"categories":["New Arrivals","Maxi","Printed"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Coffee","colorHex":"#5c4433","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8908041846997","8908042141909","8913108304085","8908042043605"]},{"id":"8908042141909","title":"Yasmin Closed Abaya - Emerald","price":64.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/5C441D9E-5AF3-4A7D-8EC4-C0CD33E1B178.jpg?v=1741425917","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/8C263229-FB9A-4CEC-834A-544DBF682B91.jpg?v=1741425917","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/A1747D57-3C6B-428B-9F16-9DD6489E6F67.jpg?v=1741425917","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/AA11183C-070D-4DB1-BA73-50C92276B6AE.jpg?v=1741425917"],"categories":["New Arrivals","Maxi","Printed"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":null,"colorHex":"#6b5b52","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8908041846997","8908042240213","8913108304085","8908042043605"]},{"id":"8913108304085","title":"Yasmin Closed Abaya - Grey","price":64.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/6CB1CDBA-9B69-4EB4-9C03-2857303D762E.jpg?v=1741528206","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/9AB3B82D-7968-47AE-89A0-1F5521B1F20C.jpg?v=1741528206","https://cdn.shopify.com/s/files/1/0018/7301/8941/files/BBCDF80D-FD3D-466C-9515-F5D2F8E978B0.jpg?v=1741528207"],"categories":["New Arrivals","Maxi","Printed"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Grey","colorHex":"#6d6a66","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8908041846997","8908042240213","8908042141909","8908042043605"]},{"id":"8908042043605","title":"Yasmin Closed Abaya - Navy","price":64.99,"priceMax":null,"description":"","images":["https://cdn.shopify.com/s/files/1/0018/7301/8941/files/C1B8065A-C247-4FAF-8F8F-33ED9A029294.jpg?v=1741529026"],"categories":["New Arrivals","Maxi","Printed"],"sizes":[{"size":"S","inStock":false},{"size":"M","inStock":false},{"size":"L","inStock":false},{"size":"XL","inStock":false},{"size":"XXL","inStock":false}],"colorName":"Navy","colorHex":"#26344c","fabric":null,"silhouette":"maxi","pattern":"dot","siblingIds":["8908041846997","8908042240213","8908042141909","8913108304085"]}],"categoryTabs":["New Arrivals","Maxi","Floral","Printed","Plain","Satin","Bodycon","Essentials","Royalty","Clearance"]};
+/* KIOSK_DATA_END */
+</script>
+
 <script>
 (function(){
   "use strict";
 
   var STORE = {
-    name: "AMARANTÉ",
+    name: "MODERN ABAYATI",
     currency: "$",
     idleTimeoutMs: 45000
   };
 
-  var ALL_SIZES = ["XS","S","M","L","XL","XXL"];
+  /* CATALOG comes from the #kiosk-data script above (synced from Shopify) */
+  var PRODUCTS = CATALOG.products;
+  var PRODUCTS_BY_ID = {};
+  PRODUCTS.forEach(function(p){ PRODUCTS_BY_ID[p.id] = p; });
 
-  var DRESSES = [
-    { id:1, name:"Meridian Wrap Dress", category:"Work", price:118, fabric:"Stretch crepe", silhouette:"wrap", pattern:"solid",
-      desc:"A tailored wrap silhouette that moves easily from desk to dinner, cinched with a self-tie belt.",
-      colors:[{name:"Charcoal",hex:"#3a3a3c"},{name:"Wine",hex:"#7b2d42"}],
-      stock:{XS:true,S:true,M:true,L:false,XL:true,XXL:false} },
-    { id:2, name:"Harrow Pencil Dress", category:"Work", price:96, fabric:"Ponte knit", silhouette:"midi", pattern:"solid",
-      desc:"A structured midi with a clean neckline and back vent, built for long meeting days.",
-      colors:[{name:"Navy",hex:"#263b5c"},{name:"Black",hex:"#201c1a"}],
-      stock:{XS:true,S:true,M:false,L:true,XL:true,XXL:true} },
-    { id:3, name:"Sonder Shirt Dress", category:"Work", price:104, fabric:"Cotton poplin", silhouette:"midi", pattern:"stripe",
-      desc:"A crisp button-through shirt dress with a fabric belt, pressed pleats fall from the waist.",
-      colors:[{name:"Powder Blue",hex:"#a9c4d8"},{name:"Ivory",hex:"#ede6da"}],
-      stock:{XS:false,S:true,M:true,L:true,XL:false,XXL:false} },
-    { id:4, name:"Aldern Column Dress", category:"Work", price:132, fabric:"Wool blend", silhouette:"slip", pattern:"solid",
-      desc:"A sleeveless column dress with a fitted bodice, layers cleanly under a blazer.",
-      colors:[{name:"Chocolate",hex:"#5b4038"},{name:"Charcoal",hex:"#3a3a3c"}],
-      stock:{XS:true,S:true,M:true,L:true,XL:false,XXL:true} },
+  var CATEGORIES = ["All"].concat(CATALOG.categoryTabs);
 
-    { id:5, name:"Juniper Midi Dress", category:"Casual", price:78, fabric:"Cotton-linen", silhouette:"midi", pattern:"dot",
-      desc:"An airy cotton-linen blend with a relaxed tie waist, perfect for market mornings.",
-      colors:[{name:"Sage",hex:"#8a9a7e"},{name:"Ivory",hex:"#ede6da"}],
-      stock:{XS:true,S:true,M:true,L:true,XL:true,XXL:false} },
-    { id:6, name:"Fernbrook Smock Dress", category:"Casual", price:68, fabric:"Brushed cotton", silhouette:"fitflare", pattern:"dot",
-      desc:"A loose smock dress with patch pockets and a gathered yoke for easy all-day wear.",
-      colors:[{name:"Mustard",hex:"#d4a13d"},{name:"Rust",hex:"#a85327"}],
-      stock:{XS:true,S:false,M:true,L:true,XL:true,XXL:true} },
-    { id:7, name:"Camden Denim Dress", category:"Casual", price:82, fabric:"Rigid denim", silhouette:"mini", pattern:"solid",
-      desc:"A button-front denim dress with chest pockets, worn open over a tee or belted alone.",
-      colors:[{name:"Denim Blue",hex:"#3d5a73"}],
-      stock:{XS:true,S:true,M:true,L:false,XL:false,XXL:true} },
-    { id:8, name:"Willowmere T-Shirt Dress", category:"Casual", price:54, fabric:"Slub jersey", silhouette:"mini", pattern:"solid",
-      desc:"A soft jersey dress that layers under a jacket or stands alone with sneakers.",
-      colors:[{name:"Charcoal",hex:"#3a3a3c"},{name:"Blush",hex:"#e3b7b0"},{name:"Sage",hex:"#8a9a7e"}],
-      stock:{XS:true,S:true,M:true,L:true,XL:true,XXL:true} },
+  var SIZE_ORDER = ["XS","S","M","L","XL","XXL","S-52","M-54","L-56","XL-58","XXL-60"];
+  function sizeSortIndex(s){
+    var i = SIZE_ORDER.indexOf(s);
+    return i === -1 ? 99 : i;
+  }
 
-    { id:9, name:"Solstice Slip Dress", category:"Evening", price:158, fabric:"Washed satin", silhouette:"slip", pattern:"solid",
-      desc:"A bias-cut satin slip that skims the body, finished with adjustable spaghetti straps.",
-      colors:[{name:"Champagne",hex:"#d8c9a3"},{name:"Black",hex:"#201c1a"},{name:"Wine",hex:"#7b2d42"}],
-      stock:{XS:true,S:true,M:false,L:true,XL:false,XXL:false} },
-    { id:10, name:"Amaranth Velvet Dress", category:"Evening", price:188, fabric:"Stretch velvet", silhouette:"fitflare", pattern:"solid",
-      desc:"A fit-and-flare velvet dress with a sweetheart neckline, made for low light and long nights.",
-      colors:[{name:"Wine",hex:"#7b2d42"},{name:"Emerald",hex:"#2f6e5b"}],
-      stock:{XS:false,S:true,M:true,L:true,XL:true,XXL:false} },
-    { id:11, name:"Nocturne Column Gown", category:"Evening", price:248, fabric:"Silk crepe", silhouette:"maxi", pattern:"solid",
-      desc:"A floor-length column gown with a subtle side slit and a low draped back.",
-      colors:[{name:"Black",hex:"#201c1a"},{name:"Emerald",hex:"#2f6e5b"}],
-      stock:{XS:true,S:false,M:true,L:false,XL:true,XXL:true} },
-    { id:12, name:"Vesper Sequin Dress", category:"Evening", price:212, fabric:"Sequin mesh", silhouette:"mini", pattern:"dot",
-      desc:"An all-over sequin mini with long sleeves, catches the light on the dance floor.",
-      colors:[{name:"Gold",hex:"#c9a24b"},{name:"Charcoal",hex:"#3a3a3c"}],
-      stock:{XS:true,S:true,M:true,L:true,XL:false,XXL:false} },
-
-    { id:13, name:"Everleigh Lace Gown", category:"Wedding", price:238, fabric:"Chantilly lace", silhouette:"maxi", pattern:"dot",
-      desc:"A layered lace gown with an empire waist, suited to garden and vineyard ceremonies.",
-      colors:[{name:"Ivory",hex:"#ede6da"},{name:"Champagne",hex:"#d8c9a3"}],
-      stock:{XS:true,S:true,M:true,L:false,XL:true,XXL:false} },
-    { id:14, name:"Marielle Tulle Dress", category:"Wedding", price:198, fabric:"Layered tulle", silhouette:"maxi", pattern:"solid",
-      desc:"A full tulle skirt over a fitted bodice, built for a dramatic first look.",
-      colors:[{name:"Ivory",hex:"#ede6da"},{name:"Blush",hex:"#e3b7b0"}],
-      stock:{XS:false,S:true,M:true,L:true,XL:true,XXL:true} },
-    { id:15, name:"Rosalind Guest Dress", category:"Wedding", price:142, fabric:"Chiffon", silhouette:"midi", pattern:"solid",
-      desc:"A flowing chiffon midi for wedding guests, with a wrap bodice and covered buttons.",
-      colors:[{name:"Lilac",hex:"#b7a3c9"},{name:"Sage",hex:"#8a9a7e"},{name:"Blush",hex:"#e3b7b0"}],
-      stock:{XS:true,S:true,M:true,L:true,XL:false,XXL:true} },
-    { id:16, name:"Belmore Cape Gown", category:"Wedding", price:226, fabric:"Silk satin", silhouette:"maxi", pattern:"solid",
-      desc:"A minimal satin gown with a detachable cape, for a modern ceremony look.",
-      colors:[{name:"Ivory",hex:"#ede6da"}],
-      stock:{XS:true,S:false,M:true,L:true,XL:true,XXL:false} },
-
-    { id:17, name:"Palermo Sundress", category:"Summer", price:72, fabric:"Cotton voile", silhouette:"midi", pattern:"stripe",
-      desc:"A lightweight striped sundress with adjustable straps and a gathered bodice.",
-      colors:[{name:"Powder Blue",hex:"#a9c4d8"},{name:"Ivory",hex:"#ede6da"}],
-      stock:{XS:true,S:true,M:true,L:true,XL:true,XXL:true} },
-    { id:18, name:"Marbella Halter Dress", category:"Summer", price:88, fabric:"Cotton poplin", silhouette:"mini", pattern:"dot",
-      desc:"A halter-neck mini with a fitted waist, cut for warm-weather afternoons.",
-      colors:[{name:"Terracotta",hex:"#c1694a"},{name:"Ivory",hex:"#ede6da"}],
-      stock:{XS:true,S:false,M:true,L:true,XL:false,XXL:true} },
-    { id:19, name:"Capri Tiered Maxi", category:"Summer", price:98, fabric:"Rayon crepe", silhouette:"maxi", pattern:"solid",
-      desc:"A tiered maxi dress with a smocked bodice, breathes easy in the heat.",
-      colors:[{name:"Terracotta",hex:"#c1694a"},{name:"Sage",hex:"#8a9a7e"}],
-      stock:{XS:true,S:true,M:true,L:false,XL:true,XXL:true} },
-    { id:20, name:"Positano Wrap Sundress", category:"Summer", price:84, fabric:"Cotton-linen", silhouette:"wrap", pattern:"solid",
-      desc:"A wrap sundress with a flutter sleeve, ties at the side for an adjustable fit.",
-      colors:[{name:"Blush",hex:"#e3b7b0"},{name:"Powder Blue",hex:"#a9c4d8"}],
-      stock:{XS:true,S:true,M:false,L:true,XL:true,XXL:false} },
-
-    { id:21, name:"Electra Sequin Mini", category:"Party", price:168, fabric:"Sequin knit", silhouette:"mini", pattern:"solid",
-      desc:"A body-skimming sequin mini with a scoop back, built for late nights out.",
-      colors:[{name:"Gold",hex:"#c9a24b"},{name:"Wine",hex:"#7b2d42"}],
-      stock:{XS:true,S:true,M:true,L:false,XL:false,XXL:false} },
-    { id:22, name:"Marquee Metallic Dress", category:"Party", price:146, fabric:"Metallic jersey", silhouette:"fitflare", pattern:"solid",
-      desc:"A fit-and-flare dress in a soft metallic jersey that catches light without shine overload.",
-      colors:[{name:"Gold",hex:"#c9a24b"},{name:"Charcoal",hex:"#3a3a3c"}],
-      stock:{XS:false,S:true,M:true,L:true,XL:true,XXL:true} },
-    { id:23, name:"Lumen Bodycon Dress", category:"Party", price:112, fabric:"Ribbed knit", silhouette:"mini", pattern:"solid",
-      desc:"A ribbed bodycon mini with a square neckline, easy to dress up or down.",
-      colors:[{name:"Black",hex:"#201c1a"},{name:"Emerald",hex:"#2f6e5b"},{name:"Wine",hex:"#7b2d42"}],
-      stock:{XS:true,S:true,M:true,L:true,XL:false,XXL:true} },
-    { id:24, name:"Cascade Feather-Trim Dress", category:"Party", price:204, fabric:"Crepe with feather trim", silhouette:"mini", pattern:"solid",
-      desc:"A feather-trimmed hem adds movement to this fitted mini for a big night.",
-      colors:[{name:"Black",hex:"#201c1a"},{name:"Blush",hex:"#e3b7b0"}],
-      stock:{XS:true,S:false,M:true,L:true,XL:true,XXL:false} }
-  ];
-
-  var CATEGORIES = ["All","Casual","Work","Evening","Wedding","Summer","Party"];
+  var ALL_SIZES = (function(){
+    var seen = {}; var list = [];
+    PRODUCTS.forEach(function(p){
+      p.sizes.forEach(function(s){
+        if(!seen[s.size]){ seen[s.size] = true; list.push(s.size); }
+      });
+    });
+    list.sort(function(a, b){ return sizeSortIndex(a) - sizeSortIndex(b); });
+    return list;
+  })();
 
   var ALL_COLORS = (function(){
     var seen = {}; var list = [];
-    DRESSES.forEach(function(d){
-      d.colors.forEach(function(c){
-        if(!seen[c.name]){ seen[c.name]=true; list.push(c); }
-      });
+    PRODUCTS.forEach(function(p){
+      if(p.colorName && !seen[p.colorName]){ seen[p.colorName] = true; list.push({ name: p.colorName, hex: p.colorHex }); }
     });
+    list.sort(function(a, b){ return a.name.localeCompare(b.name); });
     return list;
   })();
+
+  var PRICE_CEIL = Math.max.apply(null, PRODUCTS.map(function(p){ return p.price; }));
+  PRICE_CEIL = Math.ceil(PRICE_CEIL / 5) * 5;
+
+  function money(n){ return STORE.currency + n.toFixed(2); }
+  function formatPrice(d){ return d.priceMax ? money(d.price) + "–" + money(d.priceMax) : money(d.price); }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
 
   var state = {
     category: "All",
     colors: new Set(),
     sizes: new Set(),
-    priceMax: 260
+    priceMax: PRICE_CEIL
   };
 
   var refs = {};
@@ -504,6 +443,31 @@
     ctx.restore();
   }
 
+  /* Renders a product photo into `container`, falling back to the drawn
+     garment icon if there is no photo or the photo fails to load (e.g. no
+     network, or a sandboxed preview that blocks remote images). */
+  function renderMedia(container, d){
+    container.innerHTML = "";
+    function drawFallback(){
+      container.innerHTML = "";
+      var canvas = document.createElement("canvas");
+      container.appendChild(canvas);
+      requestAnimationFrame(function(){
+        drawGarment(canvas, { hex: d.colorHex, silhouette: d.silhouette, pattern: d.pattern });
+      });
+    }
+    if(d.images && d.images.length){
+      var img = document.createElement("img");
+      img.loading = "lazy";
+      img.alt = d.title;
+      img.addEventListener("error", drawFallback);
+      img.src = d.images[0];
+      container.appendChild(img);
+    } else {
+      drawFallback();
+    }
+  }
+
   /* ---------- toast ---------- */
   var toastTimer;
   function showToast(msg){
@@ -558,6 +522,7 @@
       refs["filter-sizes"].appendChild(el);
     });
 
+    refs["price-max"].max = PRICE_CEIL;
     refs["price-max"].value = state.priceMax;
     refs["price-max-label"].textContent = STORE.currency + state.priceMax;
   }
@@ -585,36 +550,37 @@
   refs["filter-clear-btn"].addEventListener("click", function(){
     state.colors.clear();
     state.sizes.clear();
-    state.priceMax = 260;
+    state.priceMax = PRICE_CEIL;
     renderFilterOptions();
     renderGrid();
   });
 
   /* ---------- grid ---------- */
   function matchesFilters(d){
-    if(state.category !== "All" && d.category !== state.category) return false;
+    if(state.category !== "All" && d.categories.indexOf(state.category) === -1) return false;
     if(d.price > state.priceMax) return false;
     if(state.colors.size > 0){
-      var hasColor = d.colors.some(function(c){ return state.colors.has(c.name); });
-      if(!hasColor) return false;
+      if(!d.colorName || !state.colors.has(d.colorName)) return false;
     }
     if(state.sizes.size > 0){
-      var hasSize = Array.from(state.sizes).some(function(sz){ return d.stock[sz]; });
+      var hasSize = Array.from(state.sizes).some(function(sz){
+        return d.sizes.some(function(s){ return s.size === sz && s.inStock; });
+      });
       if(!hasSize) return false;
     }
     return true;
   }
 
   function stockLabel(d){
-    var sizes = Object.keys(d.stock);
-    var inStock = sizes.filter(function(s){ return d.stock[s]; }).length;
+    if(d.sizes.length === 0) return { text: "Ask in store", cls: "" };
+    var inStock = d.sizes.filter(function(s){ return s.inStock; }).length;
     if(inStock === 0) return { text: "Out of stock", cls: "out" };
     if(inStock <= 2) return { text: inStock + " sizes left", cls: "low" };
     return { text: "In stock", cls: "" };
   }
 
   function renderGrid(){
-    var results = DRESSES.filter(matchesFilters);
+    var results = PRODUCTS.filter(matchesFilters);
     refs["grid-view"].innerHTML = "";
 
     var count = document.createElement("div");
@@ -635,32 +601,27 @@
       card.className = "dress-card";
       card.tabIndex = 0;
 
-      var canvasWrap = document.createElement("div");
-      canvasWrap.className = "card-canvas-wrap";
-      var canvas = document.createElement("canvas");
-      canvasWrap.appendChild(canvas);
-      card.appendChild(canvasWrap);
+      var mediaWrap = document.createElement("div");
+      mediaWrap.className = "card-canvas-wrap";
+      card.appendChild(mediaWrap);
 
       var name = document.createElement("div");
       name.className = "card-name";
-      name.textContent = d.name;
+      name.textContent = d.title;
       card.appendChild(name);
 
       var meta = document.createElement("div");
       meta.className = "card-meta";
       var price = document.createElement("div");
       price.className = "card-price";
-      price.textContent = STORE.currency + d.price;
-      var dots = document.createElement("div");
-      dots.className = "card-dots";
-      d.colors.forEach(function(c){
-        var dot = document.createElement("div");
-        dot.className = "card-dot";
-        dot.style.background = c.hex;
-        dots.appendChild(dot);
-      });
+      price.textContent = formatPrice(d);
       meta.appendChild(price);
-      meta.appendChild(dots);
+      if(d.colorName){
+        var colorEl = document.createElement("div");
+        colorEl.className = "card-color";
+        colorEl.textContent = d.colorName;
+        meta.appendChild(colorEl);
+      }
       card.appendChild(meta);
 
       var stock = stockLabel(d);
@@ -672,9 +633,8 @@
       card.addEventListener("click", function(){ openDetail(d); });
       refs["grid-view"].appendChild(card);
 
-      requestAnimationFrame(function(){
-        drawGarment(canvas, { hex: d.colors[0].hex, silhouette: d.silhouette, pattern: d.pattern });
-      });
+      /* mediaWrap must be attached to the document before its width can be measured */
+      renderMedia(mediaWrap, d);
     });
   }
 
@@ -682,7 +642,7 @@
   var activeDetail = null;
 
   function openDetail(d){
-    activeDetail = { dress: d, colorIndex: 0, selectedSize: null };
+    activeDetail = { dress: d };
     renderDetail();
     refs["detail-view"].classList.add("open");
     refs["detail-view"].scrollTop = 0;
@@ -695,56 +655,105 @@
 
   function renderDetail(){
     var d = activeDetail.dress;
-    var color = d.colors[activeDetail.colorIndex];
     var body = refs["detail-body"];
     body.innerHTML = "";
 
-    var canvasWrap = document.createElement("div");
-    canvasWrap.className = "detail-canvas-wrap";
-    var canvas = document.createElement("canvas");
-    canvasWrap.appendChild(canvas);
-    body.appendChild(canvasWrap);
+    var mediaWrap = document.createElement("div");
+    mediaWrap.className = "detail-canvas-wrap";
+    body.appendChild(mediaWrap);
+
+    function drawFallback(){
+      mediaWrap.innerHTML = "";
+      var canvas = document.createElement("canvas");
+      mediaWrap.appendChild(canvas);
+      requestAnimationFrame(function(){
+        drawGarment(canvas, { hex: d.colorHex, silhouette: d.silhouette, pattern: d.pattern });
+      });
+    }
+    function showImage(url){
+      mediaWrap.innerHTML = "";
+      var img = document.createElement("img");
+      img.alt = d.title;
+      img.addEventListener("error", drawFallback);
+      img.src = url;
+      mediaWrap.appendChild(img);
+    }
+    if(d.images.length){ showImage(d.images[0]); } else { drawFallback(); }
+
+    if(d.images.length > 1){
+      var gallery = document.createElement("div");
+      gallery.className = "detail-gallery";
+      d.images.forEach(function(url, i){
+        var thumb = document.createElement("div");
+        thumb.className = "detail-thumb" + (i === 0 ? " active" : "");
+        var timg = document.createElement("img");
+        timg.src = url;
+        timg.alt = "";
+        timg.addEventListener("error", function(){ thumb.remove(); });
+        thumb.appendChild(timg);
+        thumb.addEventListener("click", function(){
+          showImage(url);
+          gallery.querySelectorAll(".detail-thumb").forEach(function(t){ t.classList.remove("active"); });
+          thumb.classList.add("active");
+        });
+        gallery.appendChild(thumb);
+      });
+      body.appendChild(gallery);
+    }
 
     var heading = document.createElement("div");
     heading.className = "detail-heading";
     heading.innerHTML =
-      '<div class="detail-cat">' + d.category + '</div>' +
-      '<div class="detail-name">' + d.name + '</div>' +
-      '<div class="detail-price">' + STORE.currency + d.price + '</div>';
+      '<div class="detail-cat">' + escapeHtml(d.categories[0] || "Dress") + '</div>' +
+      '<div class="detail-name">' + escapeHtml(d.title) + '</div>' +
+      '<div class="detail-price">' + formatPrice(d) + '</div>';
     body.appendChild(heading);
 
-    var desc = document.createElement("div");
-    desc.className = "detail-desc";
-    desc.textContent = d.desc;
-    body.appendChild(desc);
+    if(d.description){
+      var desc = document.createElement("div");
+      desc.className = "detail-desc";
+      desc.textContent = d.description;
+      body.appendChild(desc);
+    }
 
-    var fabric = document.createElement("div");
-    fabric.className = "detail-fabric";
-    fabric.textContent = "Fabric: " + d.fabric;
-    body.appendChild(fabric);
+    var metaBits = [];
+    if(d.colorName) metaBits.push("Color: " + d.colorName);
+    if(d.fabric) metaBits.push("Fabric: " + d.fabric);
+    if(metaBits.length){
+      var fabric = document.createElement("div");
+      fabric.className = "detail-fabric";
+      fabric.textContent = metaBits.join("   ·   ");
+      body.appendChild(fabric);
+    }
 
-    if(d.colors.length > 1){
+    if(d.siblingIds && d.siblingIds.length){
       var colorSection = document.createElement("div");
       var colorLabel = document.createElement("div");
       colorLabel.className = "section-label";
-      colorLabel.textContent = "Color — " + color.name;
+      colorLabel.textContent = "Other colorways";
       colorSection.appendChild(colorLabel);
       var colorOptions = document.createElement("div");
       colorOptions.className = "color-options";
-      d.colors.forEach(function(c, i){
+      d.siblingIds.forEach(function(sid){
+        var sib = PRODUCTS_BY_ID[sid];
+        if(!sib) return;
         var opt = document.createElement("div");
         opt.className = "color-option";
         var sw = document.createElement("div");
-        sw.className = "swatch" + (i === activeDetail.colorIndex ? " selected" : "");
-        sw.style.background = c.hex;
+        sw.className = "colorway-option";
+        sw.style.background = sib.colorHex;
+        if(sib.images.length){
+          var simg = document.createElement("img");
+          simg.src = sib.images[0];
+          simg.alt = sib.title;
+          simg.addEventListener("error", function(){ simg.remove(); });
+          sw.appendChild(simg);
+        }
         var label = document.createElement("span");
-        label.textContent = c.name;
+        label.textContent = sib.colorName || "View";
         opt.appendChild(sw);
         opt.appendChild(label);
-        opt.addEventListener("click", function(){
-          activeDetail.colorIndex = i;
-          renderDetail();
-        });
+        opt.addEventListener("click", function(){ openDetail(sib); });
         colorOptions.appendChild(opt);
       });
       colorSection.appendChild(colorOptions);
@@ -758,14 +767,19 @@
     sizeSection.appendChild(sizeLabel);
     var sizeGrid = document.createElement("div");
     sizeGrid.className = "size-grid";
-    ALL_SIZES.forEach(function(sz){
-      var inStock = !!d.stock[sz];
+    if(d.sizes.length === 0){
+      var note = document.createElement("div");
+      note.className = "detail-fabric";
+      note.textContent = "Ask a team member for current sizing.";
+      sizeGrid.appendChild(note);
+    }
+    d.sizes.forEach(function(s){
       var btn = document.createElement("div");
-      btn.className = "size-btn" + (inStock ? "" : " out");
-      btn.textContent = sz;
-      if(inStock){
+      btn.className = "size-btn" + (s.inStock ? "" : " out");
+      btn.textContent = s.size;
+      if(s.inStock){
         btn.addEventListener("click", function(){
-          showToast("Ask a team member to bring " + d.name + " in size " + sz + " to the fitting room.");
+          showToast("Ask a team member to bring " + d.title + " in size " + s.size + " to the fitting room.");
         });
       }
       sizeGrid.appendChild(btn);
@@ -780,10 +794,6 @@
       showToast("A stylist has been notified and will be right with you.");
     });
     body.appendChild(cta);
-
-    requestAnimationFrame(function(){
-      drawGarment(canvas, { hex: color.hex, silhouette: d.silhouette, pattern: d.pattern });
-    });
   }
 
   /* ---------- clock ---------- */
@@ -849,7 +859,7 @@
     state.category = "All";
     state.colors.clear();
     state.sizes.clear();
-    state.priceMax = 260;
+    state.priceMax = PRICE_CEIL;
     renderCategories();
     renderFilterOptions();
     renderGrid();
