@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>Amaranté — In-Store Dress Collection</title>
+<style>
+  :root{
+    --ink: #1a1512;
+    --surface: #241b18;
+    --surface-raised: #2e221e;
+    --accent: #9c3b57;
+    --accent-soft: #c98ba0;
+    --gold: #c9a24b;
+    --text: #f3ece4;
+    --text-muted: #a99c92;
+    --line: #3a2d28;
+    --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html,body{
+    height: 100%; margin:0; background: var(--ink); color: var(--text);
+    font-family: var(--font-body); overscroll-behavior: none; touch-action: manipulation;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  body{ overflow: hidden; }
+  button{ font-family: inherit; }
+  :focus-visible{ outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  #app{ position: fixed; inset: 0; display: flex; flex-direction: column; height: 100dvh; }
+
+  /* ---------- Header ---------- */
+  header.kiosk-header{
+    flex: 0 0 auto; display:flex; align-items:center; justify-content: space-between;
+    padding: 1.1rem 1.5rem 0.9rem; border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--surface), var(--ink));
+  }
+  .brand{ display:flex; flex-direction:column; gap: 0.15rem; }
+  .brand .wordmark{
+    font-family: var(--font-display); font-size: 1.7rem; letter-spacing: 0.14em;
+    font-weight: 400; color: var(--text);
+  }
+  .brand .tagline{ font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+  .header-tools{ display:flex; align-items:center; gap: 0.75rem; }
+  .clock{ font-variant-numeric: tabular-nums; color: var(--text-muted); font-size: 0.9rem; min-width: 5.2rem; text-align:right; }
+  .icon-btn{
+    background: var(--surface-raised); border: 1px solid var(--line); color: var(--text);
+    width: 3.1rem; height: 3.1rem; border-radius: 999px; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size: 1.15rem; transition: background .15s, transform .1s;
+  }
+  .icon-btn:active{ transform: scale(0.94); background: var(--accent); }
+  .icon-btn .badge{
+    position:absolute; transform: translate(0.7rem,-0.9rem); background: var(--gold); color:#241b18;
+    font-size: 0.62rem; font-weight:700; padding: 0.05rem 0.35rem; border-radius: 999px; min-width:1.1rem; text-align:center;
+  }
+
+  /* ---------- Category rail ---------- */
+  .category-rail{
+    flex: 0 0 auto; display:flex; gap: 0.6rem; overflow-x: auto; padding: 0.9rem 1.5rem;
+    scrollbar-width: none; border-bottom: 1px solid var(--line); background: var(--ink);
+  }
+  .category-rail::-webkit-scrollbar{ display:none; }
+  .chip{
+    flex: 0 0 auto; padding: 0.65rem 1.15rem; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--text-muted); font-size: 0.85rem; letter-spacing: 0.03em;
+    cursor: pointer; white-space: nowrap; transition: all .15s;
+  }
+  .chip.active{ background: var(--accent); border-color: var(--accent); color: var(--text); }
+  .chip:active{ transform: scale(0.96); }
+
+  /* ---------- Grid ---------- */
+  main#grid-view{
+    flex: 1 1 auto; overflow-y: auto; padding: 1.5rem; -webkit-overflow-scrolling: touch;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.15rem; align-content: start;
+  }
+  .result-count{ grid-column: 1 / -1; color: var(--text-muted); font-size: 0.85rem; letter-spacing: 0.03em; margin-bottom: -0.4rem; }
+  .empty-state{ grid-column: 1 / -1; text-align:center; padding: 4rem 1rem; color: var(--text-muted); }
+  .empty-state .title{ font-family: var(--font-display); font-size: 1.4rem; color: var(--text); margin-bottom: 0.5rem; }
+
+  .dress-card{
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    padding: 0.9rem; display:flex; flex-direction: column; gap: 0.55rem; cursor: pointer;
+    transition: transform .12s, border-color .12s; min-height: 64px;
+  }
+  .dress-card:active{ transform: scale(0.97); border-color: var(--accent); }
+  .card-canvas-wrap{ position: relative; width:100%; padding-top: 125%; border-radius: 12px; background: var(--surface-raised); overflow:hidden; }
+  .card-canvas-wrap canvas{ position: absolute; inset: 0; width:100%; height:100%; display:block; }
+  .card-name{ font-family: var(--font-display); font-size: 1.05rem; line-height: 1.25; color: var(--text); }
+  .card-meta{ display:flex; align-items:center; justify-content: space-between; }
+  .card-price{ font-variant-numeric: tabular-nums; font-size: 0.95rem; color: var(--accent-soft); }
+  .card-dots{ display:flex; gap: 0.3rem; }
+  .card-dot{ width: 0.6rem; height: 0.6rem; border-radius:999px; border: 1px solid rgba(255,255,255,0.25); }
+  .card-stock{ font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gold); }
+  .card-stock.low{ color: var(--gold); }
+  .card-stock.out{ color: var(--text-muted); }
+
+  /* ---------- Filter drawer ---------- */
+  .scrim{
+    position: fixed; inset: 0; background: rgba(10,7,6,0.6); opacity: 0; pointer-events: none;
+    transition: opacity .25s; z-index: 20;
+  }
+  .scrim.show{ opacity: 1; pointer-events: auto; }
+
+  #filter-drawer{
+    position: fixed; top:0; right:0; bottom:0; width: min(420px, 88vw); background: var(--surface);
+    border-left: 1px solid var(--line); transform: translateX(100%); transition: transform .3s ease;
+    z-index: 21; display:flex; flex-direction: column;
+  }
+  #filter-drawer.open{ transform: translateX(0); }
+  .drawer-head{ display:flex; align-items:center; justify-content: space-between; padding: 1.3rem 1.5rem; border-bottom: 1px solid var(--line); }
+  .drawer-head h2{ font-family: var(--font-display); font-weight:400; font-size: 1.3rem; margin:0; }
+  .drawer-body{ flex: 1 1 auto; overflow-y: auto; padding: 1.3rem 1.5rem; display:flex; flex-direction:column; gap: 1.6rem; }
+  .filter-group label.group-label{ display:block; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.7rem; }
+  .swatch-row{ display:flex; flex-wrap: wrap; gap: 0.6rem; }
+  .swatch{
+    width: 2.6rem; height: 2.6rem; border-radius: 999px; border: 2px solid transparent; cursor: pointer;
+    position: relative; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15);
+  }
+  .swatch.selected{ border-color: var(--gold); }
+  .size-row{ display:flex; flex-wrap: wrap; gap: 0.55rem; }
+  .size-chip{
+    padding: 0.6rem 1rem; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-raised);
+    color: var(--text-muted); cursor:pointer; font-size: 0.9rem;
+  }
+  .size-chip.selected{ background: var(--accent); border-color: var(--accent); color: var(--text); }
+  .price-row{ display:flex; flex-direction:column; gap: 0.6rem; }
+  .price-values{ display:flex; justify-content: space-between; font-variant-numeric: tabular-nums; color: var(--text); }
+  input[type="range"]{ width: 100%; accent-color: var(--accent); height: 2.2rem; }
+  .drawer-foot{ padding: 1.1rem 1.5rem 1.4rem; border-top: 1px solid var(--line); display:flex; gap: 0.8rem; }
+  .btn{
+    flex:1; padding: 0.95rem 1rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-raised);
+    color: var(--text); font-size: 0.95rem; cursor:pointer; letter-spacing: 0.03em;
+  }
+  .btn.primary{ background: var(--accent); border-color: var(--accent); }
+  .btn:active{ transform: scale(0.97); }
+
+  /* ---------- Detail sheet ---------- */
+  #detail-view{
+    position: fixed; inset: 0; background: var(--ink); transform: translateY(100%);
+    transition: transform .35s cubic-bezier(.2,.8,.25,1); z-index: 30; overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #detail-view.open{ transform: translateY(0); }
+  .detail-top{ display:flex; align-items:center; justify-content: space-between; padding: 1.1rem 1.3rem; position: sticky; top:0; background: var(--ink); z-index: 2; border-bottom: 1px solid var(--line); }
+  .back-btn{
+    display:flex; align-items:center; gap: 0.5rem; background: var(--surface); border: 1px solid var(--line);
+    color: var(--text); border-radius: 999px; padding: 0.75rem 1.3rem; cursor:pointer; font-size: 0.95rem;
+  }
+  .back-btn:active{ transform: scale(0.96); }
+  .detail-body{ display:flex; flex-direction: column; gap: 1.6rem; padding: 1.5rem; max-width: 720px; margin: 0 auto; }
+  .detail-canvas-wrap{ position: relative; width: 100%; padding-top: 125%; max-height: 46vh; background: var(--surface); border-radius: 22px; overflow:hidden; }
+  .detail-canvas-wrap canvas{ position: absolute; inset: 0; width:100%; height:100%; display:block; }
+  .detail-heading{ display:flex; flex-direction:column; gap: 0.4rem; }
+  .detail-cat{ font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+  .detail-name{ font-family: var(--font-display); font-size: 1.9rem; line-height: 1.15; }
+  .detail-price{ font-variant-numeric: tabular-nums; font-size: 1.2rem; color: var(--accent-soft); }
+  .detail-desc{ color: var(--text-muted); line-height: 1.6; font-size: 1rem; }
+  .detail-fabric{ font-size: 0.85rem; color: var(--text-muted); }
+  .section-label{ font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.7rem; }
+  .color-options{ display:flex; gap: 0.7rem; flex-wrap:wrap; }
+  .color-option{ display:flex; flex-direction:column; align-items:center; gap: 0.4rem; cursor:pointer; }
+  .color-option .swatch{ width: 2.9rem; height: 2.9rem; }
+  .color-option span{ font-size: 0.72rem; color: var(--text-muted); }
+  .size-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(64px,1fr)); gap: 0.7rem; }
+  .size-btn{
+    padding: 0.9rem 0.5rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+    color: var(--text); cursor:pointer; font-size: 0.95rem; text-align:center; position:relative;
+  }
+  .size-btn.out{ color: var(--text-muted); background: transparent; cursor: default; }
+  .size-btn.out::after{ content:""; position:absolute; left:12%; right:12%; top:50%; height:1px; background: var(--line); }
+  .size-btn:not(.out):active{ transform: scale(0.95); background: var(--accent); border-color: var(--accent); }
+  .stylist-cta{
+    padding: 1.05rem; border-radius: 14px; border: 1px solid var(--gold); background: transparent; color: var(--gold);
+    font-size: 1rem; letter-spacing: 0.03em; cursor:pointer; width:100%;
+  }
+  .stylist-cta:active{ transform: scale(0.98); background: rgba(201,162,75,0.12); }
+
+  /* ---------- Toast ---------- */
+  #toast{
+    position: fixed; left: 50%; bottom: 2.2rem; transform: translateX(-50%) translateY(1rem); z-index: 60;
+    background: var(--surface-raised); border: 1px solid var(--gold); color: var(--text); padding: 0.9rem 1.4rem;
+    border-radius: 999px; font-size: 0.9rem; opacity: 0; transition: opacity .25s, transform .25s; max-width: 88vw; text-align:center;
+  }
+  #toast.show{ opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- Attract screen ---------- */
+  #attract{
+    position: fixed; inset:0; z-index: 80; background: radial-gradient(circle at 50% 30%, #2a1f1b 0%, #150f0d 75%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 1.2rem;
+    opacity: 0; pointer-events: none; transition: opacity .6s ease;
+  }
+  #attract.show{ opacity: 1; pointer-events: auto; }
+  #attract canvas{ width: min(70vw, 420px); height: min(70vw, 420px); }
+  #attract .aw{ font-family: var(--font-display); font-size: clamp(2rem, 6vw, 3.4rem); letter-spacing: 0.16em; color: var(--text); text-wrap: balance; text-align:center; }
+  #attract .at{ font-size: 0.95rem; letter-spacing: 0.05em; color: var(--text-muted); text-transform: uppercase; }
+  #attract .pulse{ font-size: 0.8rem; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; animation: pulse 2.2s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{ opacity: 0.5; } 50%{ opacity: 1; } }
+  @media (prefers-reduced-motion: reduce){ .pulse{ animation: none; } }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="kiosk-header">
+    <div class="brand">
+      <div class="wordmark">AMARANTÉ</div>
+      <div class="tagline">Dresses, curated in-store</div>
+    </div>
+    <div class="header-tools">
+      <span class="clock" id="clock">--:--</span>
+      <button class="icon-btn" id="filter-open-btn" aria-label="Filter dresses">▤</button>
+    </div>
+  </header>
+
+  <nav class="category-rail" id="category-rail"></nav>
+
+  <main id="grid-view"></main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<aside id="filter-drawer" aria-label="Filter dresses">
+  <div class="drawer-head">
+    <h2>Refine</h2>
+    <button class="icon-btn" id="filter-close-btn" aria-label="Close filters">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="filter-group">
+      <label class="group-label">Color</label>
+      <div class="swatch-row" id="filter-colors"></div>
+    </div>
+    <div class="filter-group">
+      <label class="group-label">Size</label>
+      <div class="size-row" id="filter-sizes"></div>
+    </div>
+    <div class="filter-group">
+      <label class="group-label">Price</label>
+      <div class="price-row">
+        <div class="price-values"><span id="price-min-label">$0</span><span id="price-max-label">$260</span></div>
+        <input type="range" id="price-max" min="0" max="260" step="10" value="260" />
+      </div>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn" id="filter-clear-btn">Clear all</button>
+    <button class="btn primary" id="filter-apply-btn">Show results</button>
+  </div>
+</aside>
+
+<section id="detail-view" aria-label="Dress detail">
+  <div class="detail-top">
+    <button class="back-btn" id="detail-back-btn">‹ Back to collection</button>
+  </div>
+  <div class="detail-body" id="detail-body"></div>
+</section>
+
+<div id="attract">
+  <canvas id="attract-canvas" width="420" height="420"></canvas>
+  <div class="aw">AMARANTÉ</div>
+  <div class="at">Dresses, curated in-store</div>
+  <div class="pulse">Touch to browse</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORE = {
+    name: "AMARANTÉ",
+    currency: "$",
+    idleTimeoutMs: 45000
+  };
+
+  var ALL_SIZES = ["XS","S","M","L","XL","XXL"];
+
+  var DRESSES = [
+    { id:1, name:"Meridian Wrap Dress", category:"Work", price:118, fabric:"Stretch crepe", silhouette:"wrap", pattern:"solid",
+      desc:"A tailored wrap silhouette that moves easily from desk to dinner, cinched with a self-tie belt.",
+      colors:[{name:"Charcoal",hex:"#3a3a3c"},{name:"Wine",hex:"#7b2d42"}],
+      stock:{XS:true,S:true,M:true,L:false,XL:true,XXL:false} },
+    { id:2, name:"Harrow Pencil Dress", category:"Work", price:96, fabric:"Ponte knit", silhouette:"midi", pattern:"solid",
+      desc:"A structured midi with a clean neckline and back vent, built for long meeting days.",
+      colors:[{name:"Navy",hex:"#263b5c"},{name:"Black",hex:"#201c1a"}],
+      stock:{XS:true,S:true,M:false,L:true,XL:true,XXL:true} },
+    { id:3, name:"Sonder Shirt Dress", category:"Work", price:104, fabric:"Cotton poplin", silhouette:"midi", pattern:"stripe",
+      desc:"A crisp button-through shirt dress with a fabric belt, pressed pleats fall from the waist.",
+      colors:[{name:"Powder Blue",hex:"#a9c4d8"},{name:"Ivory",hex:"#ede6da"}],
+      stock:{XS:false,S:true,M:true,L:true,XL:false,XXL:false} },
+    { id:4, name:"Aldern Column Dress", category:"Work", price:132, fabric:"Wool blend", silhouette:"slip", pattern:"solid",
+      desc:"A sleeveless column dress with a fitted bodice, layers cleanly under a blazer.",
+      colors:[{name:"Chocolate",hex:"#5b4038"},{name:"Charcoal",hex:"#3a3a3c"}],
+      stock:{XS:true,S:true,M:true,L:true,XL:false,XXL:true} },
+
+    { id:5, name:"Juniper Midi Dress", category:"Casual", price:78, fabric:"Cotton-linen", silhouette:"midi", pattern:"dot",
+      desc:"An airy cotton-linen blend with a relaxed tie waist, perfect for market mornings.",
+      colors:[{name:"Sage",hex:"#8a9a7e"},{name:"Ivory",hex:"#ede6da"}],
+      stock:{XS:true,S:true,M:true,L:true,XL:true,XXL:false} },
+    { id:6, name:"Fernbrook Smock Dress", category:"Casual", price:68, fabric:"Brushed cotton", silhouette:"fitflare", pattern:"dot",
+      desc:"A loose smock dress with patch pockets and a gathered yoke for easy all-day wear.",
+      colors:[{name:"Mustard",hex:"#d4a13d"},{name:"Rust",hex:"#a85327"}],
+      stock:{XS:true,S:false,M:true,L:true,XL:true,XXL:true} },
+    { id:7, name:"Camden Denim Dress", category:"Casual", price:82, fabric:"Rigid denim", silhouette:"mini", pattern:"solid",
+      desc:"A button-front denim dress with chest pockets, worn open over a tee or belted alone.",
+      colors:[{name:"Denim Blue",hex:"#3d5a73"}],
+      stock:{XS:true,S:true,M:true,L:false,XL:false,XXL:true} },
+    { id:8, name:"Willowmere T-Shirt Dress", category:"Casual", price:54, fabric:"Slub jersey", silhouette:"mini", pattern:"solid",
+      desc:"A soft jersey dress that layers under a jacket or stands alone with sneakers.",
+      colors:[{name:"Charcoal",hex:"#3a3a3c"},{name:"Blush",hex:"#e3b7b0"},{name:"Sage",hex:"#8a9a7e"}],
+      stock:{XS:true,S:true,M:true,L:true,XL:true,XXL:true} },
+
+    { id:9, name:"Solstice Slip Dress", category:"Evening", price:158, fabric:"Washed satin", silhouette:"slip", pattern:"solid",
+      desc:"A bias-cut satin slip that skims the body, finished with adjustable spaghetti straps.",
+      colors:[{name:"Champagne",hex:"#d8c9a3"},{name:"Black",hex:"#201c1a"},{name:"Wine",hex:"#7b2d42"}],
+      stock:{XS:true,S:true,M:false,L:true,XL:false,XXL:false} },
+    { id:10, name:"Amaranth Velvet Dress", category:"Evening", price:188, fabric:"Stretch velvet", silhouette:"fitflare", pattern:"solid",
+      desc:"A fit-and-flare velvet dress with a sweetheart neckline, made for low light and long nights.",
+      colors:[{name:"Wine",hex:"#7b2d42"},{name:"Emerald",hex:"#2f6e5b"}],
+      stock:{XS:false,S:true,M:true,L:true,XL:true,XXL:false} },
+    { id:11, name:"Nocturne Column Gown", category:"Evening", price:248, fabric:"Silk crepe", silhouette:"maxi", pattern:"solid",
+      desc:"A floor-length column gown with a subtle side slit and a low draped back.",
+      colors:[{name:"Black",hex:"#201c1a"},{name:"Emerald",hex:"#2f6e5b"}],
+      stock:{XS:true,S:false,M:true,L:false,XL:true,XXL:true} },
+    { id:12, name:"Vesper Sequin Dress", category:"Evening", price:212, fabric:"Sequin mesh", silhouette:"mini", pattern:"dot",
+      desc:"An all-over sequin mini with long sleeves, catches the light on the dance floor.",
+      colors:[{name:"Gold",hex:"#c9a24b"},{name:"Charcoal",hex:"#3a3a3c"}],
+      stock:{XS:true,S:true,M:true,L:true,XL:false,XXL:false} },
+
+    { id:13, name:"Everleigh Lace Gown", category:"Wedding", price:238, fabric:"Chantilly lace", silhouette:"maxi", pattern:"dot",
+      desc:"A layered lace gown with an empire waist, suited to garden and vineyard ceremonies.",
+      colors:[{name:"Ivory",hex:"#ede6da"},{name:"Champagne",hex:"#d8c9a3"}],
+      stock:{XS:true,S:true,M:true,L:false,XL:true,XXL:false} },
+    { id:14, name:"Marielle Tulle Dress", category:"Wedding", price:198, fabric:"Layered tulle", silhouette:"maxi", pattern:"solid",
+      desc:"A full tulle skirt over a fitted bodice, built for a dramatic first look.",
+      colors:[{name:"Ivory",hex:"#ede6da"},{name:"Blush",hex:"#e3b7b0"}],
+      stock:{XS:false,S:true,M:true,L:true,XL:true,XXL:true} },
+    { id:15, name:"Rosalind Guest Dress", category:"Wedding", price:142, fabric:"Chiffon", silhouette:"midi", pattern:"solid",
+      desc:"A flowing chiffon midi for wedding guests, with a wrap bodice and covered buttons.",
+      colors:[{name:"Lilac",hex:"#b7a3c9"},{name:"Sage",hex:"#8a9a7e"},{name:"Blush",hex:"#e3b7b0"}],
+      stock:{XS:true,S:true,M:true,L:true,XL:false,XXL:true} },
+    { id:16, name:"Belmore Cape Gown", category:"Wedding", price:226, fabric:"Silk satin", silhouette:"maxi", pattern:"solid",
+      desc:"A minimal satin gown with a detachable cape, for a modern ceremony look.",
+      colors:[{name:"Ivory",hex:"#ede6da"}],
+      stock:{XS:true,S:false,M:true,L:true,XL:true,XXL:false} },
+
+    { id:17, name:"Palermo Sundress", category:"Summer", price:72, fabric:"Cotton voile", silhouette:"midi", pattern:"stripe",
+      desc:"A lightweight striped sundress with adjustable straps and a gathered bodice.",
+      colors:[{name:"Powder Blue",hex:"#a9c4d8"},{name:"Ivory",hex:"#ede6da"}],
+      stock:{XS:true,S:true,M:true,L:true,XL:true,XXL:true} },
+    { id:18, name:"Marbella Halter Dress", category:"Summer", price:88, fabric:"Cotton poplin", silhouette:"mini", pattern:"dot",
+      desc:"A halter-neck mini with a fitted waist, cut for warm-weather afternoons.",
+      colors:[{name:"Terracotta",hex:"#c1694a"},{name:"Ivory",hex:"#ede6da"}],
+      stock:{XS:true,S:false,M:true,L:true,XL:false,XXL:true} },
+    { id:19, name:"Capri Tiered Maxi", category:"Summer", price:98, fabric:"Rayon crepe", silhouette:"maxi", pattern:"solid",
+      desc:"A tiered maxi dress with a smocked bodice, breathes easy in the heat.",
+      colors:[{name:"Terracotta",hex:"#c1694a"},{name:"Sage",hex:"#8a9a7e"}],
+      stock:{XS:true,S:true,M:true,L:false,XL:true,XXL:true} },
+    { id:20, name:"Positano Wrap Sundress", category:"Summer", price:84, fabric:"Cotton-linen", silhouette:"wrap", pattern:"solid",
+      desc:"A wrap sundress with a flutter sleeve, ties at the side for an adjustable fit.",
+      colors:[{name:"Blush",hex:"#e3b7b0"},{name:"Powder Blue",hex:"#a9c4d8"}],
+      stock:{XS:true,S:true,M:false,L:true,XL:true,XXL:false} },
+
+    { id:21, name:"Electra Sequin Mini", category:"Party", price:168, fabric:"Sequin knit", silhouette:"mini", pattern:"solid",
+      desc:"A body-skimming sequin mini with a scoop back, built for late nights out.",
+      colors:[{name:"Gold",hex:"#c9a24b"},{name:"Wine",hex:"#7b2d42"}],
+      stock:{XS:true,S:true,M:true,L:false,XL:false,XXL:false} },
+    { id:22, name:"Marquee Metallic Dress", category:"Party", price:146, fabric:"Metallic jersey", silhouette:"fitflare", pattern:"solid",
+      desc:"A fit-and-flare dress in a soft metallic jersey that catches light without shine overload.",
+      colors:[{name:"Gold",hex:"#c9a24b"},{name:"Charcoal",hex:"#3a3a3c"}],
+      stock:{XS:false,S:true,M:true,L:true,XL:true,XXL:true} },
+    { id:23, name:"Lumen Bodycon Dress", category:"Party", price:112, fabric:"Ribbed knit", silhouette:"mini", pattern:"solid",
+      desc:"A ribbed bodycon mini with a square neckline, easy to dress up or down.",
+      colors:[{name:"Black",hex:"#201c1a"},{name:"Emerald",hex:"#2f6e5b"},{name:"Wine",hex:"#7b2d42"}],
+      stock:{XS:true,S:true,M:true,L:true,XL:false,XXL:true} },
+    { id:24, name:"Cascade Feather-Trim Dress", category:"Party", price:204, fabric:"Crepe with feather trim", silhouette:"mini", pattern:"solid",
+      desc:"A feather-trimmed hem adds movement to this fitted mini for a big night.",
+      colors:[{name:"Black",hex:"#201c1a"},{name:"Blush",hex:"#e3b7b0"}],
+      stock:{XS:true,S:false,M:true,L:true,XL:true,XXL:false} }
+  ];
+
+  var CATEGORIES = ["All","Casual","Work","Evening","Wedding","Summer","Party"];
+
+  var ALL_COLORS = (function(){
+    var seen = {}; var list = [];
+    DRESSES.forEach(function(d){
+      d.colors.forEach(function(c){
+        if(!seen[c.name]){ seen[c.name]=true; list.push(c); }
+      });
+    });
+    return list;
+  })();
+
+  var state = {
+    category: "All",
+    colors: new Set(),
+    sizes: new Set(),
+    priceMax: 260
+  };
+
+  var refs = {};
+  ["category-rail","grid-view","filter-open-btn","filter-close-btn","filter-drawer","scrim",
+   "filter-colors","filter-sizes","price-max","price-min-label","price-max-label",
+   "filter-clear-btn","filter-apply-btn","detail-view","detail-body","detail-back-btn",
+   "clock","attract","attract-canvas","toast"].forEach(function(id){
+    refs[id] = document.getElementById(id);
+  });
+
+  /* ---------- color helpers ---------- */
+  function shade(hex, percent){
+    var num = parseInt(hex.slice(1), 16);
+    var r = (num >> 16) + Math.round(2.55 * percent);
+    var g = ((num >> 8) & 0xff) + Math.round(2.55 * percent);
+    var b = (num & 0xff) + Math.round(2.55 * percent);
+    r = Math.min(255, Math.max(0, r));
+    g = Math.min(255, Math.max(0, g));
+    b = Math.min(255, Math.max(0, b));
+    return "#" + (0x1000000 + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+
+  /* ---------- garment renderer (canvas, not hand-authored SVG) ---------- */
+  function garmentPath(ctx, w, h, silhouette){
+    var shoulderY = h * 0.08, bustW = w * 0.17, waistY = h * 0.36, waistW = w * 0.115;
+    var hemY, hemW;
+    switch(silhouette){
+      case "mini":     hemY = h * 0.55; hemW = w * 0.21; break;
+      case "midi":     hemY = h * 0.78; hemW = w * 0.27; break;
+      case "maxi":     hemY = h * 0.95; hemW = w * 0.25; break;
+      case "fitflare": hemY = h * 0.74; hemW = w * 0.40; break;
+      case "wrap":     hemY = h * 0.70; hemW = w * 0.23; break;
+      case "slip":     hemY = h * 0.82; hemW = w * 0.17; break;
+      default:         hemY = h * 0.72; hemW = w * 0.25;
+    }
+    var midY = (waistY + hemY) / 2;
+    ctx.beginPath();
+    ctx.moveTo(-bustW, shoulderY);
+    ctx.quadraticCurveTo(-bustW * 1.1, waistY * 0.72, -waistW, waistY);
+    ctx.quadraticCurveTo(-hemW * 1.15, midY, -hemW, hemY);
+    ctx.lineTo(hemW, hemY);
+    ctx.quadraticCurveTo(hemW * 1.15, midY, waistW, waistY);
+    ctx.quadraticCurveTo(bustW * 1.1, waistY * 0.72, bustW, shoulderY);
+    ctx.quadraticCurveTo(0, shoulderY - h * 0.025, -bustW, shoulderY);
+    ctx.closePath();
+    return { shoulderY: shoulderY, bustW: bustW, hemY: hemY };
+  }
+
+  function drawGarment(canvas, opts){
+    var dpr = window.devicePixelRatio || 1;
+    var rect = canvas.getBoundingClientRect();
+    var w = rect.width, h = rect.height;
+    if(w === 0 || h === 0) return;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    ctx.translate(w / 2, h * 0.03);
+
+    var geo = garmentPath(ctx, w, h * 0.94, opts.silhouette);
+    var grad = ctx.createLinearGradient(-w * 0.3, 0, w * 0.3, h * 0.9);
+    grad.addColorStop(0, shade(opts.hex, 14));
+    grad.addColorStop(0.55, opts.hex);
+    grad.addColorStop(1, shade(opts.hex, -16));
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.save();
+    ctx.clip();
+    if(opts.pattern === "dot"){
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      var step = w * 0.055;
+      for(var y = 0; y < h; y += step){
+        for(var x = -w / 2; x < w / 2; x += step){
+          var offset = (Math.round(y / step) % 2) * (step / 2);
+          ctx.beginPath();
+          ctx.arc(x + offset, y, step * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else if(opts.pattern === "stripe"){
+      ctx.fillStyle = "rgba(255,255,255,0.14)";
+      var sstep = h * 0.07;
+      for(var sy = 0; sy < h; sy += sstep * 2){
+        ctx.fillRect(-w / 2, sy, w, sstep);
+      }
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = shade(opts.hex, -28);
+    ctx.lineWidth = Math.max(1, w * 0.006);
+    ctx.beginPath();
+    ctx.ellipse(0, geo.shoulderY + h * 0.01, geo.bustW * 0.22, h * 0.012, 0, 0, Math.PI);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-geo.bustW * 0.55, geo.shoulderY);
+    ctx.lineTo(-geo.bustW * 0.3, geo.shoulderY - h * 0.06);
+    ctx.moveTo(geo.bustW * 0.55, geo.shoulderY);
+    ctx.lineTo(geo.bustW * 0.3, geo.shoulderY - h * 0.06);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  /* ---------- toast ---------- */
+  var toastTimer;
+  function showToast(msg){
+    refs.toast.textContent = msg;
+    refs.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ refs.toast.classList.remove("show"); }, 2800);
+  }
+
+  /* ---------- category rail ---------- */
+  function renderCategories(){
+    refs["category-rail"].innerHTML = "";
+    CATEGORIES.forEach(function(cat){
+      var btn = document.createElement("button");
+      btn.className = "chip" + (state.category === cat ? " active" : "");
+      btn.textContent = cat;
+      btn.addEventListener("click", function(){
+        state.category = cat;
+        renderCategories();
+        renderGrid();
+      });
+      refs["category-rail"].appendChild(btn);
+    });
+  }
+
+  /* ---------- filter drawer ---------- */
+  function renderFilterOptions(){
+    refs["filter-colors"].innerHTML = "";
+    ALL_COLORS.forEach(function(c){
+      var el = document.createElement("div");
+      el.className = "swatch" + (state.colors.has(c.name) ? " selected" : "");
+      el.style.background = c.hex;
+      el.title = c.name;
+      el.setAttribute("role", "button");
+      el.setAttribute("aria-label", c.name);
+      el.addEventListener("click", function(){
+        if(state.colors.has(c.name)) state.colors.delete(c.name); else state.colors.add(c.name);
+        renderFilterOptions();
+      });
+      refs["filter-colors"].appendChild(el);
+    });
+
+    refs["filter-sizes"].innerHTML = "";
+    ALL_SIZES.forEach(function(sz){
+      var el = document.createElement("div");
+      el.className = "size-chip" + (state.sizes.has(sz) ? " selected" : "");
+      el.textContent = sz;
+      el.addEventListener("click", function(){
+        if(state.sizes.has(sz)) state.sizes.delete(sz); else state.sizes.add(sz);
+        renderFilterOptions();
+      });
+      refs["filter-sizes"].appendChild(el);
+    });
+
+    refs["price-max"].value = state.priceMax;
+    refs["price-max-label"].textContent = STORE.currency + state.priceMax;
+  }
+
+  refs["price-max"].addEventListener("input", function(e){
+    state.priceMax = Number(e.target.value);
+    refs["price-max-label"].textContent = STORE.currency + state.priceMax;
+  });
+
+  function openDrawer(){
+    refs["filter-drawer"].classList.add("open");
+    refs.scrim.classList.add("show");
+  }
+  function closeDrawer(){
+    refs["filter-drawer"].classList.remove("open");
+    refs.scrim.classList.remove("show");
+  }
+  refs["filter-open-btn"].addEventListener("click", openDrawer);
+  refs["filter-close-btn"].addEventListener("click", closeDrawer);
+  refs.scrim.addEventListener("click", closeDrawer);
+  refs["filter-apply-btn"].addEventListener("click", function(){
+    closeDrawer();
+    renderGrid();
+  });
+  refs["filter-clear-btn"].addEventListener("click", function(){
+    state.colors.clear();
+    state.sizes.clear();
+    state.priceMax = 260;
+    renderFilterOptions();
+    renderGrid();
+  });
+
+  /* ---------- grid ---------- */
+  function matchesFilters(d){
+    if(state.category !== "All" && d.category !== state.category) return false;
+    if(d.price > state.priceMax) return false;
+    if(state.colors.size > 0){
+      var hasColor = d.colors.some(function(c){ return state.colors.has(c.name); });
+      if(!hasColor) return false;
+    }
+    if(state.sizes.size > 0){
+      var hasSize = Array.from(state.sizes).some(function(sz){ return d.stock[sz]; });
+      if(!hasSize) return false;
+    }
+    return true;
+  }
+
+  function stockLabel(d){
+    var sizes = Object.keys(d.stock);
+    var inStock = sizes.filter(function(s){ return d.stock[s]; }).length;
+    if(inStock === 0) return { text: "Out of stock", cls: "out" };
+    if(inStock <= 2) return { text: inStock + " sizes left", cls: "low" };
+    return { text: "In stock", cls: "" };
+  }
+
+  function renderGrid(){
+    var results = DRESSES.filter(matchesFilters);
+    refs["grid-view"].innerHTML = "";
+
+    var count = document.createElement("div");
+    count.className = "result-count";
+    count.textContent = results.length + (results.length === 1 ? " dress" : " dresses");
+    refs["grid-view"].appendChild(count);
+
+    if(results.length === 0){
+      var empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.innerHTML = '<div class="title">No dresses match</div><div>Try clearing a filter to see more of the collection.</div>';
+      refs["grid-view"].appendChild(empty);
+      return;
+    }
+
+    results.forEach(function(d){
+      var card = document.createElement("div");
+      card.className = "dress-card";
+      card.tabIndex = 0;
+
+      var canvasWrap = document.createElement("div");
+      canvasWrap.className = "card-canvas-wrap";
+      var canvas = document.createElement("canvas");
+      canvasWrap.appendChild(canvas);
+      card.appendChild(canvasWrap);
+
+      var name = document.createElement("div");
+      name.className = "card-name";
+      name.textContent = d.name;
+      card.appendChild(name);
+
+      var meta = document.createElement("div");
+      meta.className = "card-meta";
+      var price = document.createElement("div");
+      price.className = "card-price";
+      price.textContent = STORE.currency + d.price;
+      var dots = document.createElement("div");
+      dots.className = "card-dots";
+      d.colors.forEach(function(c){
+        var dot = document.createElement("div");
+        dot.className = "card-dot";
+        dot.style.background = c.hex;
+        dots.appendChild(dot);
+      });
+      meta.appendChild(price);
+      meta.appendChild(dots);
+      card.appendChild(meta);
+
+      var stock = stockLabel(d);
+      var stockEl = document.createElement("div");
+      stockEl.className = "card-stock" + (stock.cls ? " " + stock.cls : "");
+      stockEl.textContent = stock.text;
+      card.appendChild(stockEl);
+
+      card.addEventListener("click", function(){ openDetail(d); });
+      refs["grid-view"].appendChild(card);
+
+      requestAnimationFrame(function(){
+        drawGarment(canvas, { hex: d.colors[0].hex, silhouette: d.silhouette, pattern: d.pattern });
+      });
+    });
+  }
+
+  /* ---------- detail view ---------- */
+  var activeDetail = null;
+
+  function openDetail(d){
+    activeDetail = { dress: d, colorIndex: 0, selectedSize: null };
+    renderDetail();
+    refs["detail-view"].classList.add("open");
+    refs["detail-view"].scrollTop = 0;
+  }
+
+  function closeDetail(){
+    refs["detail-view"].classList.remove("open");
+  }
+  refs["detail-back-btn"].addEventListener("click", closeDetail);
+
+  function renderDetail(){
+    var d = activeDetail.dress;
+    var color = d.colors[activeDetail.colorIndex];
+    var body = refs["detail-body"];
+    body.innerHTML = "";
+
+    var canvasWrap = document.createElement("div");
+    canvasWrap.className = "detail-canvas-wrap";
+    var canvas = document.createElement("canvas");
+    canvasWrap.appendChild(canvas);
+    body.appendChild(canvasWrap);
+
+    var heading = document.createElement("div");
+    heading.className = "detail-heading";
+    heading.innerHTML =
+      '<div class="detail-cat">' + d.category + '</div>' +
+      '<div class="detail-name">' + d.name + '</div>' +
+      '<div class="detail-price">' + STORE.currency + d.price + '</div>';
+    body.appendChild(heading);
+
+    var desc = document.createElement("div");
+    desc.className = "detail-desc";
+    desc.textContent = d.desc;
+    body.appendChild(desc);
+
+    var fabric = document.createElement("div");
+    fabric.className = "detail-fabric";
+    fabric.textContent = "Fabric: " + d.fabric;
+    body.appendChild(fabric);
+
+    if(d.colors.length > 1){
+      var colorSection = document.createElement("div");
+      var colorLabel = document.createElement("div");
+      colorLabel.className = "section-label";
+      colorLabel.textContent = "Color — " + color.name;
+      colorSection.appendChild(colorLabel);
+      var colorOptions = document.createElement("div");
+      colorOptions.className = "color-options";
+      d.colors.forEach(function(c, i){
+        var opt = document.createElement("div");
+        opt.className = "color-option";
+        var sw = document.createElement("div");
+        sw.className = "swatch" + (i === activeDetail.colorIndex ? " selected" : "");
+        sw.style.background = c.hex;
+        var label = document.createElement("span");
+        label.textContent = c.name;
+        opt.appendChild(sw);
+        opt.appendChild(label);
+        opt.addEventListener("click", function(){
+          activeDetail.colorIndex = i;
+          renderDetail();
+        });
+        colorOptions.appendChild(opt);
+      });
+      colorSection.appendChild(colorOptions);
+      body.appendChild(colorSection);
+    }
+
+    var sizeSection = document.createElement("div");
+    var sizeLabel = document.createElement("div");
+    sizeLabel.className = "section-label";
+    sizeLabel.textContent = "Size availability";
+    sizeSection.appendChild(sizeLabel);
+    var sizeGrid = document.createElement("div");
+    sizeGrid.className = "size-grid";
+    ALL_SIZES.forEach(function(sz){
+      var inStock = !!d.stock[sz];
+      var btn = document.createElement("div");
+      btn.className = "size-btn" + (inStock ? "" : " out");
+      btn.textContent = sz;
+      if(inStock){
+        btn.addEventListener("click", function(){
+          showToast("Ask a team member to bring " + d.name + " in size " + sz + " to the fitting room.");
+        });
+      }
+      sizeGrid.appendChild(btn);
+    });
+    sizeSection.appendChild(sizeGrid);
+    body.appendChild(sizeSection);
+
+    var cta = document.createElement("button");
+    cta.className = "stylist-cta";
+    cta.textContent = "Ask a stylist about this dress";
+    cta.addEventListener("click", function(){
+      showToast("A stylist has been notified and will be right with you.");
+    });
+    body.appendChild(cta);
+
+    requestAnimationFrame(function(){
+      drawGarment(canvas, { hex: color.hex, silhouette: d.silhouette, pattern: d.pattern });
+    });
+  }
+
+  /* ---------- clock ---------- */
+  function tickClock(){
+    var now = new Date();
+    var h = now.getHours(), m = now.getMinutes();
+    var ampm = h >= 12 ? "PM" : "AM";
+    var h12 = h % 12; if(h12 === 0) h12 = 12;
+    refs.clock.textContent = h12 + ":" + (m < 10 ? "0" + m : m) + " " + ampm;
+  }
+  tickClock();
+  setInterval(tickClock, 15000);
+
+  /* ---------- attract screen ---------- */
+  var idleTimer;
+  var attractRaf;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function drawAttractFrame(t){
+    var canvas = refs["attract-canvas"];
+    var dpr = window.devicePixelRatio || 1;
+    var rect = canvas.getBoundingClientRect();
+    var w = rect.width, h = rect.height;
+    if(w === 0 || h === 0) return;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    var hexes = ["#9c3b57", "#c9a24b", "#8a9a7e"];
+
+    ctx.save();
+    ctx.translate(w / 2, h * 0.05);
+    ["maxi","fitflare","midi"].forEach(function(sil, i){
+      ctx.save();
+      var driftX = reduceMotion ? 0 : Math.sin((t || 0) / 1800 + i * 2) * w * 0.04;
+      ctx.translate((i - 1) * w * 0.24 + driftX, 0);
+      ctx.globalAlpha = i === 1 ? 0.95 : 0.5;
+      var scale = i === 1 ? 0.62 : 0.44;
+      ctx.scale(scale, scale);
+      garmentPath(ctx, w, h * 0.85, sil);
+      ctx.fillStyle = hexes[i];
+      ctx.fill();
+      ctx.restore();
+    });
+    ctx.restore();
+
+    if(!reduceMotion){
+      attractRaf = requestAnimationFrame(drawAttractFrame);
+    }
+  }
+
+  function showAttract(){
+    refs.attract.classList.add("show");
+    drawAttractFrame(performance.now());
+  }
+  function hideAttract(){
+    refs.attract.classList.remove("show");
+    if(attractRaf) cancelAnimationFrame(attractRaf);
+  }
+  function resetToHome(){
+    closeDetail();
+    closeDrawer();
+    state.category = "All";
+    state.colors.clear();
+    state.sizes.clear();
+    state.priceMax = 260;
+    renderCategories();
+    renderFilterOptions();
+    renderGrid();
+    refs["grid-view"].scrollTop = 0;
+  }
+  refs.attract.addEventListener("click", function(){
+    hideAttract();
+    resetToHome();
+    resetIdleTimer();
+  });
+
+  function resetIdleTimer(){
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(showAttract, STORE.idleTimeoutMs);
+  }
+  ["pointerdown","touchstart","wheel"].forEach(function(evt){
+    window.addEventListener(evt, function(){
+      if(!refs.attract.classList.contains("show")) resetIdleTimer();
+    }, { passive: true });
+  });
+
+  window.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  window.addEventListener("resize", function(){
+    if(activeDetail && refs["detail-view"].classList.contains("open")) renderDetail();
+    renderGrid();
+  });
+
+  /* ---------- init ---------- */
+  renderCategories();
+  renderFilterOptions();
+  renderGrid();
+  resetIdleTimer();
+})();
+</script>
+</body>
+</html>
