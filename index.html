@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dress Locator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1>Dress Locator</h1>
+      <p class="subtitle">Find where any dress lives — room, rack &amp; shelf.</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel search-panel">
+      <label class="search-label" for="search-input">Search by dress name</label>
+      <div class="search-box">
+        <input
+          id="search-input"
+          type="text"
+          placeholder="e.g. Yasmin Abaya"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="clear-btn" class="clear-btn" title="Clear" aria-label="Clear search">&times;</button>
+      </div>
+
+      <div id="results" class="results" aria-live="polite">
+        <p class="hint">Start typing to see matching dresses and their exact shelf location.</p>
+      </div>
+    </section>
+
+    <section class="panel map-panel">
+      <div class="map-header">
+        <h2>Store Map</h2>
+        <div class="legend">
+          <span class="legend-item"><span class="dot in-stock"></span>In stock</span>
+          <span class="legend-item"><span class="dot low-stock"></span>Low stock</span>
+          <span class="legend-item"><span class="dot out-stock"></span>Out of stock</span>
+        </div>
+      </div>
+      <div id="map" class="map"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Staff: update stock &amp; locations in <code>data.js</code>.
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
