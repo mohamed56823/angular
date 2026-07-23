@@ -5,6 +5,7 @@
 //
 // STORE_LAYOUT describes the physical rooms: how many racks (columns) and
 // shelves per rack (rows) each room has, so the visual map can draw itself.
+// "color" is just used to tint that room's shelves and photo swatches.
 //
 // INVENTORY is the list of dresses. Each item needs:
 //   name   - what customers call it (searchable)
@@ -18,9 +19,9 @@
 // ---------------------------------------------------------------------------
 
 const STORE_LAYOUT = [
-  { id: "A", name: "Room A — Abayas & Kaftans", racks: 4, shelvesPerRack: 3 },
-  { id: "B", name: "Room B — Occasion & Bridal", racks: 3, shelvesPerRack: 4 },
-  { id: "C", name: "Storage Room C — Overstock", racks: 5, shelvesPerRack: 2 },
+  { id: "A", name: "Room A — Abayas & Kaftans", racks: 4, shelvesPerRack: 3, color: "#a8395d" },
+  { id: "B", name: "Room B — Occasion & Bridal", racks: 3, shelvesPerRack: 4, color: "#b8905a" },
+  { id: "C", name: "Storage Room C — Overstock", racks: 5, shelvesPerRack: 2, color: "#4c7a8a" },
 ];
 
 const INVENTORY = [
